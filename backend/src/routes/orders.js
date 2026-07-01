@@ -1,19 +1,12 @@
 const express = require("express");
-const prisma = require("../lib/prisma");
+const db = require("../lib/db");
 const adminAuth = require("../middleware/adminAuth");
 const router = express.Router();
 
 const SHIPPING_FEE = 25;
 const FREE_SHIPPING_THRESHOLD = 300;
 const VALID_PAYMENT_METHODS = ["CASH_ON_DELIVERY", "CARD", "WALLET"];
-const VALID_STATUSES = [
-  "PENDING",
-  "CONFIRMED",
-  "PROCESSING",
-  "SHIPPED",
-  "DELIVERED",
-  "CANCELLED",
-];
+const VALID_STATUSES = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
 
 function generateOrderNumber() {
   const rand = Math.floor(100000 + Math.random() * 900000);
@@ -21,11 +14,9 @@ function generateOrderNumber() {
 }
 
 // POST /api/orders  (صفحة إتمام الشراء)
-// body: { customerName, customerPhone, address, paymentMethod, items: [{productId, quantity}], discountCode? }
-router.post("/", async (req, res, next) => {
+router.post("/", (req, res, next) => {
   try {
-    const { customerName, customerPhone, address, paymentMethod, items, discountCode } =
-      req.body;
+    const { customerName, customerPhone, address, paymentMethod, items, discountCode } = req.body;
 
     if (!customerName || !customerPhone || !address) {
       const err = new Error("الاسم ورقم الجوال والعنوان مطلوبين");
@@ -39,18 +30,12 @@ router.post("/", async (req, res, next) => {
       err.publicMessage = "السلة فارغة";
       return next(err);
     }
-    const method = VALID_PAYMENT_METHODS.includes(paymentMethod)
-      ? paymentMethod
-      : "CASH_ON_DELIVERY";
-
-    const products = await prisma.product.findMany({
-      where: { id: { in: items.map((i) => i.productId) } },
-    });
+    const method = VALID_PAYMENT_METHODS.includes(paymentMethod) ? paymentMethod : "CASH_ON_DELIVERY";
 
     let subtotal = 0;
     const orderItemsData = [];
     for (const item of items) {
-      const product = products.find((p) => p.id === item.productId);
+      const product = db.products.find((p) => p.id === item.productId);
       if (!product) {
         const err = new Error(`منتج غير موجود: ${item.productId}`);
         err.status = 400;
@@ -67,6 +52,7 @@ router.post("/", async (req, res, next) => {
       subtotal += product.price * quantity;
       orderItemsData.push({
         productId: product.id,
+        name: product.name,
         quantity,
         price: product.price,
       });
@@ -75,9 +61,7 @@ router.post("/", async (req, res, next) => {
     let discountValue = 0;
     let appliedCode = null;
     if (discountCode) {
-      const discount = await prisma.discountCode.findUnique({
-        where: { code: String(discountCode).toUpperCase() },
-      });
+      const discount = db.discountCodes.find((d) => d.code === String(discountCode).toUpperCase());
       if (discount && discount.active && (!discount.expiresAt || discount.expiresAt > new Date())) {
         discountValue = Math.round(subtotal * (discount.percentOff / 100) * 100) / 100;
         appliedCode = discount.code;
@@ -88,34 +72,31 @@ router.post("/", async (req, res, next) => {
     const shippingFee = afterDiscount >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
     const total = afterDiscount + shippingFee;
 
-    const order = await prisma.$transaction(async (tx) => {
-      const created = await tx.order.create({
-        data: {
-          orderNumber: generateOrderNumber(),
-          customerName,
-          customerPhone,
-          address,
-          paymentMethod: method,
-          subtotal,
-          discountCode: appliedCode,
-          discountValue,
-          shippingFee,
-          total,
-          items: { create: orderItemsData },
-        },
-        include: { items: { include: { product: true } } },
-      });
+    const order = {
+      id: db.id("order"),
+      orderNumber: generateOrderNumber(),
+      status: "PENDING",
+      customerName,
+      customerPhone,
+      address,
+      paymentMethod: method,
+      subtotal,
+      discountCode: appliedCode,
+      discountValue,
+      shippingFee,
+      total,
+      items: orderItemsData,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
 
-      // خصم الكمية من المخزون
-      for (const item of orderItemsData) {
-        await tx.product.update({
-          where: { id: item.productId },
-          data: { stock: { decrement: item.quantity } },
-        });
-      }
+    // خصم الكمية من المخزون (في الذاكرة)
+    for (const item of orderItemsData) {
+      const product = db.products.find((p) => p.id === item.productId);
+      product.stock -= item.quantity;
+    }
 
-      return created;
-    });
+    db.orders.push(order);
 
     res.status(201).json({ data: order });
   } catch (err) {
@@ -123,16 +104,13 @@ router.post("/", async (req, res, next) => {
   }
 });
 
-// GET /api/orders/track/:orderNumber  (صفحة تتبع الطلب — بحث برقم الطلب + رقم الجوال)
-router.get("/track/:orderNumber", async (req, res, next) => {
+// GET /api/orders/track/:orderNumber?phone=  (صفحة تتبع الطلب)
+router.get("/track/:orderNumber", (req, res, next) => {
   try {
     const { orderNumber } = req.params;
     const { phone } = req.query;
 
-    const order = await prisma.order.findUnique({
-      where: { orderNumber },
-      include: { items: { include: { product: true } } },
-    });
+    const order = db.orders.find((o) => o.orderNumber === orderNumber);
 
     if (!order || (phone && order.customerPhone !== phone)) {
       const err = new Error("الطلب غير موجود");
@@ -148,33 +126,25 @@ router.get("/track/:orderNumber", async (req, res, next) => {
 });
 
 // GET /api/orders (أدمن فقط — كل الطلبات)
-router.get("/", adminAuth, async (req, res, next) => {
+router.get("/", adminAuth, (req, res, next) => {
   try {
     const { status, page = 1, limit = 20 } = req.query;
+    let items = db.orders.slice().reverse();
+    if (status) items = items.filter((o) => o.status === status);
+
+    const total = items.length;
     const take = Math.min(Number(limit) || 20, 100);
-    const skip = (Math.max(Number(page) || 1, 1) - 1) * take;
+    const currentPage = Math.max(Number(page) || 1, 1);
+    const skip = (currentPage - 1) * take;
 
-    const where = status ? { status: String(status) } : {};
-
-    const [orders, total] = await Promise.all([
-      prisma.order.findMany({
-        where,
-        include: { items: true },
-        skip,
-        take,
-        orderBy: { createdAt: "desc" },
-      }),
-      prisma.order.count({ where }),
-    ]);
-
-    res.json({ data: orders, meta: { total, page: Number(page), limit: take } });
+    res.json({ data: items.slice(skip, skip + take), meta: { total, page: currentPage, limit: take } });
   } catch (err) {
     next(err);
   }
 });
 
-// PATCH /api/orders/:id/status (أدمن فقط — تحديث حالة الطلب)
-router.patch("/:id/status", adminAuth, async (req, res, next) => {
+// PATCH /api/orders/:id/status (أدمن فقط)
+router.patch("/:id/status", adminAuth, (req, res, next) => {
   try {
     const { status } = req.body;
     if (!VALID_STATUSES.includes(status)) {
@@ -183,10 +153,15 @@ router.patch("/:id/status", adminAuth, async (req, res, next) => {
       err.publicMessage = `الحالة يجب أن تكون واحدة من: ${VALID_STATUSES.join(", ")}`;
       return next(err);
     }
-    const order = await prisma.order.update({
-      where: { id: req.params.id },
-      data: { status },
-    });
+    const order = db.orders.find((o) => o.id === req.params.id);
+    if (!order) {
+      const err = new Error("الطلب غير موجود");
+      err.status = 404;
+      err.publicMessage = "الطلب غير موجود";
+      return next(err);
+    }
+    order.status = status;
+    order.updatedAt = new Date();
     res.json({ data: order });
   } catch (err) {
     next(err);

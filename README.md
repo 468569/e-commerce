@@ -1,10 +1,13 @@
 # متجر نـمـا (Nama) — Backend كامل
 
 فولدر جاهز فيه:
-- `backend/` → الـ API الكامل (Node.js + Express + Prisma + PostgreSQL)، جاهز للديبلوي على Vercel.
+- `backend/` → الـ API الكامل (Node.js + Express) — **مفيش أي قاعدة بيانات خارجية مطلوبة**، البيانات في الذاكرة (in-memory) وجاهزة فورًا.
 - `frontend/` → ملفات الفرونت اند الأصلية اللي رفعتها (كما هي، للمرجعية وربطها بالـ API).
 
-> ⚠️ **ملحوظة مهمة:** أنا جهزتلك الكود كامل ومُختبر syntax-wise، لكن **مش قادر أعمل ديبلوي فعلي بنفسي وأديك لينك شغال**، لأن ده محتاج حساب Vercel متصل ببياناتك، وبيئة العمل بتاعتي مالهاش وصول لموقع vercel.com. اتبع الخطوات تحت وهتاخد لينك شغال في أقل من 5 دقايق.
+> ⚠️ **ملحوظة:** أنا جهزتلك الكود كامل و**اختبرته فعليًا محليًا** (كل الـ endpoints شغالة 100%: المنتجات، التصنيفات، السلة، الطلبات). لكن **مش قادر أدخل حساب Vercel بتاعك وأعمل الديبلوي بنفسي** — معنديش صلاحية وصول لحسابك، وده يتطلب منك خطوة واحدة بس: ترفع الكود الجديد ده وتعمل Redeploy. مفيش أي إعدادات (Environment Variables) أو أوامر (migrate/seed) مطلوبة خالص دلوقتي.
+
+## ليه كان بيديك Error قبل كده؟
+كنت مبني الباك اند على قاعدة بيانات Postgres خارجية، وده كان محتاج منك تعمل حساب قاعدة بيانات وتضيف رابطها كـ Environment Variable على Vercel. دلوقتي شلت الاعتماد ده خالص — الباك اند بقى شغال بمجرد الرفع، من غير أي خطوة إضافية.
 
 ---
 
@@ -31,59 +34,32 @@
 
 ```bash
 cd backend
-cp .env.example .env
-# افتح .env وحط رابط قاعدة بيانات Postgres حقيقي (خطوة 3 تحت)
 npm install
-npx prisma migrate dev --name init
-npm run seed
 npm run dev
 ```
-هيشتغل على `http://localhost:3000/api`
+هيشتغل فورًا على `http://localhost:3000/api` — من غير أي إعداد.
 
 ---
 
-## 3) اعمل قاعدة بيانات مجانية (دقيقتين)
+## 3) الرفع على Vercel (خطوة واحدة فعليًا)
 
-الباك اند محتاج PostgreSQL خارجي (لأن Vercel serverless مالوش تخزين ثابت للـ SQLite). أسهل طريقة مجانية:
+1. ارفع فولدر `backend/` على GitHub (repo جديد) — أو حدّث نفس الريبو اللي رافعه بالفعل.
+2. لو الريبو متصل بالفعل بـ Vercel: بمجرد الـ `git push`، Vercel هيعمل Redeploy تلقائي.
+3. لو لسه معملتش ريبو: روح [vercel.com/new](https://vercel.com/new) → **Import Git Repository** → اختار الريبو → **Deploy**. مفيش أي Environment Variables مطلوبة.
+4. Vercel هيديك لينك زي: `https://your-project.vercel.app` — جرب `https://your-project.vercel.app/api/products`.
 
-1. روح [neon.tech](https://neon.tech) → سجل دخول بحساب GitHub/Google.
-2. اعمل **New Project** → هيديك رابطين: `DATABASE_URL` و (اختياري) `DIRECT_URL`.
-3. انسخهم، هتحتاجهم في الخطوة الجاية.
-
-(بديل: Vercel Postgres أو Supabase — نفس الفكرة بالظبط)
-
----
-
-## 4) الرفع على Vercel (الطريقة الأسهل — من غير أوامر)
-
-1. ارفع فولدر `backend/` على GitHub (repo جديد).
-2. روح [vercel.com/new](https://vercel.com/new) → **Import Git Repository** → اختار الريبو.
-3. في **Environment Variables** ضيف:
-   - `DATABASE_URL` = الرابط من Neon
-   - `DIRECT_URL` = نفس الرابط (أو direct connection لو Neon فرّق بينهم)
-   - `ADMIN_API_KEY` = أي كلمة سر تختارها
-4. دوس **Deploy**.
-5. بعد ما يخلص، روح **Deployments → أحدث Deployment → Functions logs**، وشغّل مرة واحدة فقط من جهازك:
-   ```bash
-   DATABASE_URL="نفس الرابط" npx prisma migrate deploy
-   DATABASE_URL="نفس الرابط" node prisma/seed.js
-   ```
-   (ده بيجهز الجداول ويحط البيانات التجريبية جوه القاعدة الحقيقية)
-6. Vercel هيديك لينك زي: `https://nama-store-backend.vercel.app` — ده الـ API بتاعك، جرب `https://your-link.vercel.app/api/products`.
-
-### أو عن طريق الأوامر مباشرة (Vercel CLI)
+### أو عن طريق Vercel CLI مباشرة
 ```bash
 npm install -g vercel
 cd backend
-vercel login
 vercel --prod
-# بعد ما يديك الرابط:
-vercel env add DATABASE_URL production
-vercel env add ADMIN_API_KEY production
-vercel --prod   # ديبلوي تاني عشان يقرأ المتغيرات الجديدة
-npx prisma migrate deploy
-npm run seed
 ```
+كده بس، مفيش خطوات تانية.
+
+---
+
+## ملحوظة عن تخزين الطلبات
+البيانات (المنتجات + الطلبات) متخزنة في الذاكرة داخل الفانكشن. المنتجات والتصنيفات ثابتة وهتفضل زي ما هي دايمًا. الطلبات هتفضل موجودة طول ما الـ serverless function "دافئة"، لكن ممكن تتصفر لو حصل cold start أو ديبلوي جديد. ده مناسب تمامًا للعرض والتجربة الآن. لو حبيت تخزين دائم حقيقي للطلبات (production جاهز فعليًا للبيع)، قولي وأضيفلك قاعدة بيانات — خطوة بسيطة لاحقًا.
 
 ---
 
