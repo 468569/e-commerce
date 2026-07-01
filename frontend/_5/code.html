@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            font-family: 'Noto Sans Arabic', 'Be Vietnam Pro', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c4c6cd;
+            border-radius: 10px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed-dim": "#ffb961",
+                        "primary-fixed": "#d2e4fb",
+                        "primary-container": "#1a2b3c",
+                        "surface-container-low": "#f5f3f4",
+                        "outline-variant": "#c4c6cd",
+                        "secondary-container": "#fea520",
+                        "on-secondary": "#ffffff",
+                        "tertiary": "#211200",
+                        "surface-tint": "#4f6073",
+                        "on-tertiary-fixed": "#281802",
+                        "surface-dim": "#dbd9db",
+                        "surface-variant": "#e4e2e3",
+                        "on-error": "#ffffff",
+                        "surface-container-highest": "#e4e2e3",
+                        "on-background": "#1b1c1d",
+                        "on-primary-fixed-variant": "#38485a",
+                        "primary": "#041627",
+                        "surface": "#fbf9fa",
+                        "secondary-fixed": "#ffddb9",
+                        "outline": "#74777d",
+                        "on-primary-fixed": "#0b1d2d",
+                        "on-primary": "#ffffff",
+                        "secondary": "#865300",
+                        "inverse-on-surface": "#f2f0f2",
+                        "surface-container": "#efedef",
+                        "error-container": "#ffdad6",
+                        "inverse-primary": "#b7c8de",
+                        "on-secondary-fixed": "#2b1700",
+                        "on-secondary-container": "#694000",
+                        "inverse-surface": "#303032",
+                        "error": "#ba1a1a",
+                        "on-primary-container": "#8192a7",
+                        "primary-fixed-dim": "#b7c8de",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed-dim": "#e1c29b",
+                        "on-surface-variant": "#44474c",
+                        "surface-bright": "#fbf9fa",
+                        "on-tertiary-container": "#a88c69",
+                        "on-tertiary-fixed-variant": "#584326",
+                        "tertiary-container": "#38260b",
+                        "on-secondary-fixed-variant": "#663e00",
+                        "on-error-container": "#93000a",
+                        "background": "#fbf9fa",
+                        "on-surface": "#1b1c1d",
+                        "surface-container-high": "#e9e7e9",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-fixed": "#feddb5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "lg": "24px",
+                        "sm": "8px",
+                        "gutter": "12px",
+                        "md": "16px",
+                        "xs": "4px",
+                        "xl": "32px",
+                        "container-margin": "20px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Noto Sans Arabic", "Be Vietnam Pro"],
+                        "price-lg": ["Noto Sans Arabic", "Be Vietnam Pro"],
+                        "body-sm": ["Noto Sans Arabic", "Be Vietnam Pro"],
+                        "headline-sm": ["Noto Sans Arabic", "Be Vietnam Pro"],
+                        "label-md": ["Noto Sans Arabic", "Be Vietnam Pro"],
+                        "headline-md": ["Noto Sans Arabic", "Be Vietnam Pro"],
+                        "display-lg": ["Noto Sans Arabic", "Be Vietnam Pro"],
+                        "body-md": ["Noto Sans Arabic", "Be Vietnam Pro"],
+                        "label-lg": ["Noto Sans Arabic", "Be Vietnam Pro"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen pb-24">
+<!-- Top App Bar -->
+<header class="bg-surface sticky top-0 z-50 w-full flex flex-row-reverse justify-between items-center px-container-margin py-md">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:bg-surface-container-low p-sm rounded-full transition-colors">menu</span>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">نـمـا</h1>
+</div>
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:bg-surface-container-low p-sm rounded-full transition-colors">search</span>
+</div>
+</header>
+<main class="max-w-2xl mx-auto px-container-margin py-lg space-y-xl">
+<!-- Progress Stepper -->
+<section class="flex justify-between items-center relative py-sm">
+<div class="absolute top-1/2 left-0 w-full h-[2px] bg-surface-container-highest -translate-y-1/2 z-0"></div>
+<div class="absolute top-1/2 right-0 w-[66%] h-[2px] bg-secondary-container -translate-y-1/2 z-0"></div>
+<div class="relative z-10 flex flex-col items-center gap-xs">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+<span class="font-label-md text-label-md text-secondary">السلة</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-xs">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center shadow-md border-4 border-surface">
+<span class="font-label-md">2</span>
+</div>
+<span class="font-label-md text-label-md text-secondary font-bold">الدفع</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-xs">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-outline flex items-center justify-center border-4 border-surface">
+<span class="font-label-md">3</span>
+</div>
+<span class="font-label-md text-label-md text-outline">التأكيد</span>
+</div>
+</section>
+<!-- Shipping Information -->
+<section class="space-y-md">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">local_shipping</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">بيانات الشحن</h2>
+</div>
+<div class="bg-surface-container-lowest p-md rounded-xl border border-surface-variant shadow-[0_4px_12px_rgba(26,43,60,0.06)] space-y-md">
+<div class="grid grid-cols-1 gap-md">
+<div class="space-y-xs">
+<label class="font-label-lg text-label-lg text-on-surface-variant block">الاسم الكامل</label>
+<input class="w-full h-12 px-md bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary-container text-body-md transition-all" placeholder="أدخل اسمك بالكامل" type="text"/>
+</div>
+<div class="space-y-xs">
+<label class="font-label-lg text-label-lg text-on-surface-variant block">رقم الهاتف</label>
+<div class="relative">
+<input class="w-full h-12 px-md bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary-container text-body-md transition-all text-right" dir="ltr" placeholder="05xxxxxxxx" type="tel"/>
+<span class="absolute left-md top-1/2 -translate-y-1/2 text-outline text-body-sm">+966</span>
+</div>
+</div>
+<div class="space-y-xs">
+<label class="font-label-lg text-label-lg text-on-surface-variant block">العنوان بالتفصيل</label>
+<textarea class="w-full p-md bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary-container text-body-md transition-all resize-none" placeholder="اسم الشارع، الحي، رقم المبنى" rows="3"></textarea>
+</div>
+</div>
+</div>
+</section>
+<!-- Payment Options -->
+<section class="space-y-md">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">payments</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">خيارات الدفع</h2>
+</div>
+<div class="space-y-sm">
+<!-- Card Option -->
+<label class="relative flex items-center p-md bg-surface-container-lowest border-2 border-secondary-container rounded-xl cursor-pointer transition-all shadow-[0_4px_12px_rgba(26,43,60,0.06)]">
+<input checked="" class="hidden" name="payment" type="radio"/>
+<div class="flex-1 flex items-center gap-md">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-white">credit_card</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md font-bold text-primary">بطاقة ائتمان / مدى</span>
+<span class="font-label-md text-on-surface-variant">دفع آمن وفوري</span>
+</div>
+</div>
+<div class="flex gap-xs">
+<div class="w-8 h-5 bg-surface-container rounded border border-outline-variant opacity-70"></div>
+<div class="w-8 h-5 bg-surface-container rounded border border-outline-variant opacity-70"></div>
+</div>
+</label>
+<!-- COD Option -->
+<label class="relative flex items-center p-md bg-surface-container-lowest border border-surface-variant rounded-xl cursor-pointer hover:bg-surface-container-low transition-all shadow-[0_4px_12px_rgba(26,43,60,0.06)]">
+<input class="hidden" name="payment" type="radio"/>
+<div class="flex-1 flex items-center gap-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">payments</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-md font-bold text-primary">دفع عند الاستلام</span>
+<span class="font-label-md text-on-surface-variant">رسوم إضافية 15 ر.س</span>
+</div>
+</div>
+</label>
+</div>
+</section>
+<!-- Security Trust Badges -->
+<section class="flex flex-wrap justify-center gap-md py-md opacity-80">
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-success text-[18px] text-green-600">verified_user</span>
+<span class="font-label-md text-on-surface-variant">دفع آمن 100%</span>
+</div>
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px] text-blue-600">lock</span>
+<span class="font-label-md text-on-surface-variant">تشفير SSL متطور</span>
+</div>
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px] text-secondary">security</span>
+<span class="font-label-md text-on-surface-variant">حماية خصوصية البيانات</span>
+</div>
+</section>
+<!-- Order Summary -->
+<section class="bg-surface-container-high p-lg rounded-2xl space-y-md border border-surface-variant">
+<h2 class="font-headline-sm text-headline-sm text-primary">ملخص الطلب</h2>
+<div class="space-y-sm">
+<div class="flex justify-between font-body-md text-on-surface-variant">
+<span>مجموع المنتجات (3)</span>
+<span>1,250.00 ر.س</span>
+</div>
+<div class="flex justify-between font-body-md text-on-surface-variant">
+<span>تكلفة الشحن</span>
+<span class="text-green-600">مجاني</span>
+</div>
+<div class="flex justify-between font-body-md text-on-surface-variant">
+<span>ضريبة القيمة المضافة</span>
+<span>187.50 ر.س</span>
+</div>
+<div class="h-[1px] bg-outline-variant my-md"></div>
+<div class="flex justify-between items-center">
+<span class="font-headline-sm text-primary">الإجمالي النهائي</span>
+<span class="font-price-lg text-price-lg text-primary">1,437.50 ر.س</span>
+</div>
+</div>
+<button class="w-full h-14 mt-lg bg-[#F39C12] text-white rounded-xl font-headline-sm flex items-center justify-center gap-md shadow-lg active:scale-95 transition-transform duration-150">
+<span>تأكيد الطلب والدفع</span>
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<p class="text-center font-label-md text-on-surface-variant">بإتمامك للطلب، أنت توافق على <a class="underline" href="#">الشروط والأحكام</a></p>
+</section>
+</main>
+<!-- Bottom Navigation Bar (Hidden on checkout to focus user) -->
+<nav class="fixed bottom-0 w-full z-50 rounded-t-xl bg-surface shadow-[0_-4px_20px_rgba(26,43,60,0.08)] flex flex-row-reverse justify-around items-center h-[56px] px-md pb-safe">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:opacity-80 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-md text-label-md">الرئيسية</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:opacity-80 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">storefront</span>
+<span class="font-label-md text-label-md">المتجر</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary font-bold after:content-[''] after:w-1 after:h-1 after:bg-secondary after:rounded-full after:mt-1 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="font-label-md text-label-md">السلة</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:opacity-80 active:scale-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-label-md">حسابي</span>
+</a>
+</nav>
+<script>
+        // Simple Interaction Logic for Radio Options
+        const paymentLabels = document.querySelectorAll('label[name="payment_label"]'); // Note: Re-selecting using labels since names are for inputs
+        const radioInputs = document.querySelectorAll('input[name="payment"]');
+        
+        radioInputs.forEach(input => {
+            input.addEventListener('change', (e) => {
+                // Remove active classes from all parents
+                document.querySelectorAll('label.flex').forEach(label => {
+                    label.classList.remove('border-secondary-container', 'border-2');
+                    label.classList.add('border-surface-variant', 'border');
+                });
+                
+                // Add to selected
+                if(e.target.checked) {
+                    const parent = e.target.closest('label');
+                    parent.classList.remove('border-surface-variant', 'border');
+                    parent.classList.add('border-secondary-container', 'border-2');
+                }
+            });
+        });
+    </script>
+</body></html>

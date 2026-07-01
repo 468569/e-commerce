@@ -1,0 +1,263 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed": "#feddb5",
+                    "outline": "#74777d",
+                    "on-secondary-container": "#694000",
+                    "primary-fixed-dim": "#b7c8de",
+                    "on-secondary": "#ffffff",
+                    "primary-fixed": "#d2e4fb",
+                    "secondary-fixed": "#ffddb9",
+                    "background": "#fbf9fa",
+                    "surface-container-highest": "#e4e2e3",
+                    "primary": "#041627",
+                    "on-secondary-fixed-variant": "#663e00",
+                    "inverse-on-surface": "#f2f0f2",
+                    "on-error": "#ffffff",
+                    "secondary-fixed-dim": "#ffb961",
+                    "tertiary": "#211200",
+                    "surface-bright": "#fbf9fa",
+                    "surface-container": "#efedef",
+                    "secondary": "#865300",
+                    "inverse-surface": "#303032",
+                    "on-tertiary-fixed-variant": "#584326",
+                    "on-primary-fixed": "#0b1d2d",
+                    "primary-container": "#1a2b3c",
+                    "on-primary-container": "#8192a7",
+                    "on-secondary-fixed": "#2b1700",
+                    "on-tertiary-fixed": "#281802",
+                    "tertiary-fixed-dim": "#e1c29b",
+                    "on-error-container": "#93000a",
+                    "on-tertiary": "#ffffff",
+                    "on-primary-fixed-variant": "#38485a",
+                    "surface-tint": "#4f6073",
+                    "outline-variant": "#c4c6cd",
+                    "surface": "#fbf9fa",
+                    "error-container": "#ffdad6",
+                    "secondary-container": "#fea520",
+                    "on-tertiary-container": "#a88c69",
+                    "surface-dim": "#dbd9db",
+                    "tertiary-container": "#38260b",
+                    "surface-container-low": "#f5f3f4",
+                    "error": "#ba1a1a",
+                    "surface-container-high": "#e9e7e9",
+                    "surface-variant": "#e4e2e3",
+                    "on-primary": "#ffffff",
+                    "on-surface-variant": "#44474c",
+                    "surface-container-lowest": "#ffffff",
+                    "on-background": "#1b1c1d",
+                    "inverse-primary": "#b7c8de",
+                    "on-surface": "#1b1c1d"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "xs": "4px",
+                    "container-margin": "20px",
+                    "sm": "8px",
+                    "xl": "32px",
+                    "gutter": "12px",
+                    "md": "16px",
+                    "lg": "24px"
+            },
+            "fontFamily": {
+                    "price-lg": ["Be Vietnam Pro"],
+                    "label-lg": ["Be Vietnam Pro"],
+                    "body-sm": ["Be Vietnam Pro"],
+                    "body-lg": ["Be Vietnam Pro"],
+                    "headline-sm": ["Be Vietnam Pro"],
+                    "body-md": ["Be Vietnam Pro"],
+                    "label-md": ["Be Vietnam Pro"],
+                    "display-lg": ["Be Vietnam Pro"],
+                    "headline-md": ["Be Vietnam Pro"]
+            },
+            "fontSize": {
+                    "price-lg": ["22px", {"lineHeight": "28px", "fontWeight": "700"}],
+                    "label-lg": ["14px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "26px", "fontWeight": "400"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "display-lg": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #fbf9fa;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .timeline-line {
+            width: 2px;
+            background: #e4e2e3;
+            position: absolute;
+            top: 24px;
+            bottom: -8px;
+            right: 11px;
+        }
+        .timeline-line.active {
+            background: #865300;
+        }
+        .map-gradient {
+            background: linear-gradient(180deg, rgba(251, 249, 250, 0) 0%, rgba(251, 249, 250, 0.8) 100%);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky z-50 bg-surface flex flex-row-reverse justify-between items-center px-container-margin py-md">
+<button class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container-low transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined text-primary">arrow_forward</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">تتبع الطلب</h1>
+<div class="w-10"></div> <!-- Spacer for symmetry -->
+</header>
+<main class="px-container-margin mt-md space-y-lg">
+<!-- Order Header Card -->
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-[0_4px_12px_rgba(26,43,60,0.06)] border border-surface-variant">
+<div class="flex justify-between items-start mb-sm">
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant">رقم الطلب</p>
+<h2 class="font-headline-sm text-headline-sm text-primary">#OMA-12345</h2>
+</div>
+<div class="bg-secondary-container/10 px-sm py-xs rounded-full">
+<span class="text-secondary font-label-lg text-label-lg">قيد التوصيل</span>
+</div>
+</div>
+<div class="flex items-center gap-sm mt-md">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">schedule</span>
+<p class="font-body-md text-body-md">وقت التوصيل المتوقع: <span class="font-bold text-primary">10:30 م - اليوم</span></p>
+</div>
+</div>
+<!-- Progress Map Section -->
+<div class="relative w-full h-48 rounded-xl overflow-hidden shadow-[0_4px_12px_rgba(26,43,60,0.06)] border border-surface-variant">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A clean and modern digital map visualization showing a delivery route in a Middle Eastern city like Riyadh. The map uses a minimalist aesthetic with soft gray roads and cream backgrounds. A bright orange delivery vehicle icon is shown moving along a dashed primary navy line. The lighting is bright and clear, reflecting a high-quality professional e-commerce application interface." style="background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuCp73vKpVC4qN1MPq0s7WU3wx13whdu7fKH36QE_-auMQAp9hnEdxSTCf1SHqpYjCDzQ4gHa9phdF3Z49kgIL--UbUqbSR0NamEg9om_3y0xZcxFeUbq3ibQ0Ny7shswcwdyVkkCm_PSG4iUDhFWFF5OIKrD7KcXErc9e3ClaVQvLRwR9msGQtzZaxAi9Li051YqGG9namqVZ8lWcsbIiZx24cLnKTPi6JZhrfWHAIarNaFuZy9quEB&quot;); filter: contrast(1.1) brightness(0.9) saturate(0.8) hue-rotate(190deg) opacity(0.85);"></div>
+<div class="absolute inset-0 map-gradient pointer-events-none"></div>
+<div class="absolute bottom-md right-md bg-surface-container-lowest p-sm rounded-lg flex items-center gap-sm border border-surface-variant">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-[18px]">local_shipping</span>
+</div>
+<div>
+<p class="text-[10px] text-on-surface-variant font-bold">السائق في الطريق</p>
+<p class="text-[12px] text-primary font-bold">شارع التحلية، الرياض</p>
+</div>
+</div>
+</div>
+<!-- Status Timeline -->
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-[0_4px_12px_rgba(26,43,60,0.06)] border border-surface-variant">
+<h3 class="font-headline-sm text-headline-sm text-primary mb-lg">حالة الطلب</h3>
+<div class="space-y-lg">
+<!-- Step 1: Completed -->
+<div class="flex gap-md relative">
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-secondary flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-white text-[16px]">check</span>
+</div>
+<div class="timeline-line active"></div>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-primary">تم استلام الطلب</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">08:45 م، 24 مايو</p>
+</div>
+</div>
+<!-- Step 2: Completed -->
+<div class="flex gap-md relative">
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-secondary flex items-center justify-center z-10">
+<span class="material-symbols-outlined text-white text-[16px]">check</span>
+</div>
+<div class="timeline-line active"></div>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-primary">جاري التجهيز</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">09:15 م، 24 مايو</p>
+</div>
+</div>
+<!-- Step 3: Active -->
+<div class="flex gap-md relative">
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 rounded-full border-2 border-secondary bg-surface flex items-center justify-center z-10">
+<div class="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+</div>
+<div class="timeline-line"></div>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-secondary font-bold">خرج للتوصيل</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">09:50 م، 24 مايو</p>
+</div>
+</div>
+<!-- Step 4: Upcoming -->
+<div class="flex gap-md relative">
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center z-10">
+</div>
+</div>
+<div>
+<p class="font-label-lg text-label-lg text-outline">تم التوصيل</p>
+<p class="font-body-sm text-body-sm text-outline">الوقت المتوقع: 10:30 م</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Shipping Details -->
+<div class="bg-surface-container-lowest p-md rounded-xl shadow-[0_4px_12px_rgba(26,43,60,0.06)] border border-surface-variant">
+<h3 class="font-label-lg text-label-lg text-primary mb-md">تفاصيل الشحن</h3>
+<div class="space-y-sm">
+<div class="flex justify-between">
+<span class="font-body-md text-body-md text-on-surface-variant">طريقة الشحن</span>
+<span class="font-label-lg text-label-lg text-primary">توصيل سريع (Express)</span>
+</div>
+<div class="flex justify-between">
+<span class="font-body-md text-body-md text-on-surface-variant">العنوان</span>
+<span class="font-label-lg text-label-lg text-primary text-left">حي النرجس، الرياض، 13322</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Actions -->
+<div class="fixed bottom-0 left-0 right-0 bg-surface p-md shadow-[0_-4px_20px_rgba(26,43,60,0.08)] rounded-t-xl z-50 flex flex-col gap-sm">
+<button class="w-full h-14 bg-secondary text-white rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-sm active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined">call</span>
+<span class="">الاتصال بالسائق</span>
+</button>
+<button class="w-full h-14 border border-primary text-primary rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-sm active:scale-95 transition-transform duration-150">
+<span class="material-symbols-outlined">support_agent</span>
+<span class="">تحدث مع الدعم الفني</span>
+</button>
+</div>
+<!-- Script for interaction logic if needed -->
+<script>
+        // Simple haptic feedback simulation
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (window.navigator.vibrate) {
+                    window.navigator.vibrate(10);
+                }
+            });
+        });
+    </script>
+
+
+</body></html>

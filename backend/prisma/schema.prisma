@@ -1,0 +1,98 @@
+// Prisma schema — متجر نـمـا (Nama Store) Backend
+// DB: PostgreSQL (مناسب لـ Vercel Serverless — لازم قاعدة بيانات خارجية زي Neon أو Vercel Postgres)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  slug     String    @unique
+  icon     String? // اسم أيقونة Material Symbols (زي في الفرونت اند: apparel, devices...)
+  products Product[]
+
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id            String      @id @default(cuid())
+  name          String
+  description   String?
+  price         Float
+  compareAtPrice Float? // السعر قبل الخصم (لعرض الخصومات زي 20%-)
+  images        String[] // روابط الصور
+  stock         Int         @default(0)
+  rating        Float       @default(0)
+  isFeatured    Boolean     @default(false)
+  categoryId    String
+  category      Category    @relation(fields: [categoryId], references: [id])
+  orderItems    OrderItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model DiscountCode {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  percentOff  Float // نسبة الخصم من 0 لـ 100
+  active      Boolean  @default(true)
+  expiresAt   DateTime?
+
+  createdAt DateTime @default(now())
+}
+
+enum OrderStatus {
+  PENDING // قيد المراجعة
+  CONFIRMED // تم التأكيد
+  PROCESSING // جاري التجهيز
+  SHIPPED // تم الشحن
+  DELIVERED // تم التوصيل
+  CANCELLED // ملغي
+}
+
+enum PaymentMethod {
+  CASH_ON_DELIVERY
+  CARD
+  WALLET
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  orderNumber   String        @unique // رقم للعرض والتتبع، مثال NAMA-104829
+  status        OrderStatus   @default(PENDING)
+
+  customerName  String
+  customerPhone String
+  address       String
+
+  paymentMethod PaymentMethod @default(CASH_ON_DELIVERY)
+
+  subtotal      Float
+  discountCode  String?
+  discountValue Float         @default(0)
+  shippingFee   Float         @default(0)
+  total         Float
+
+  items         OrderItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float // سعر المنتج وقت الشراء
+}
