@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>سلة التسوق - نـمـا</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#041627",
+            "primary-container": "#1a2b3c",
+            "secondary": "#865300",
+            "secondary-container": "#fea520",
+            "on-secondary-container": "#694000",
+            "surface": "#fbf9fa",
+            "surface-container-low": "#f5f3f4",
+            "surface-container": "#efedef",
+            "surface-container-high": "#e9e7e9",
+            "surface-container-highest": "#e4e2e3",
+            "on-surface": "#1b1c1d",
+            "on-surface-variant": "#44474c",
+            "outline": "#74777d",
+            "outline-variant": "#c4c6cd",
+            "error": "#ba1a1a",
+            "secondary-fixed-dim": "#ffb961",
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "0.75rem",
+            "xl": "1rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "lg": "24px",
+            "sm": "8px",
+            "gutter": "12px",
+            "md": "16px",
+            "xs": "4px",
+            "xl": "32px",
+            "container-margin": "20px"
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Arabic', 'Be Vietnam Pro', sans-serif;
+      background-color: #fbf9fa;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen pb-32">
+
+  <!-- Responsive Header Navbar -->
+  <header class="w-full top-0 sticky z-50 bg-surface/90 backdrop-blur-md border-b border-surface-container flex flex-row-reverse justify-between items-center px-container-margin py-md shadow-sm transition-all duration-300">
+    <div class="flex flex-row-reverse items-center gap-xl">
+      <!-- Back Button -->
+      <a href="shop.html" class="p-2 rounded-full hover:bg-surface-container-low transition-colors active:scale-95 duration-150 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary">arrow_forward</span>
+      </a>
+      <!-- Logo / Title -->
+      <h1 class="font-headline-md text-headline-sm font-bold text-primary">سلة التسوق</h1>
+    </div>
+    
+    <div class="w-10"></div> <!-- Spacer for symmetry -->
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-container-margin py-lg">
+    
+    <!-- Empty Cart Box -->
+    <div id="empty-cart" class="hidden text-center py-16 space-y-md">
+      <span class="material-symbols-outlined text-[80px] text-outline opacity-50">shopping_cart_off</span>
+      <h2 class="font-headline-sm text-headline-sm text-primary font-bold">سلتك فارغة حالياً!</h2>
+      <p class="text-on-surface-variant font-body-md max-w-sm mx-auto">تصفح المتجر وأضف منتجاتك المفضلة وسنقوم باحتسابها لك في السلة فوراً.</p>
+      <a href="shop.html" class="inline-block px-xl py-2.5 rounded-xl bg-primary text-white font-bold hover:bg-primary-container active:scale-95 transition-transform shadow-md">اذهب للتسوق الآن</a>
+    </div>
+
+    <!-- Active Cart Layout (Responsive: Grid on desktop, Column on mobile) -->
+    <div id="cart-content" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
+      <!-- Right Side: Items List (2 cols on desktop) -->
+      <div class="lg:col-span-2 space-y-md">
+        <h2 class="font-headline-sm text-headline-sm text-primary font-bold">المنتجات المضافة</h2>
+        <div id="cart-items-container" class="space-y-sm">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Left Side: Order Summary (1 col on desktop) -->
+      <div class="space-y-md">
+        <h2 class="font-headline-sm text-headline-sm text-primary font-bold">ملخص الطلب</h2>
+        <div class="bg-white p-lg rounded-2xl border border-surface-container shadow-sm space-y-lg">
+          
+          <!-- Discount Code Apply Section -->
+          <div class="space-y-sm">
+            <label class="font-label-lg text-primary font-bold">كود الخصم</label>
+            <div class="flex gap-sm">
+              <input id="coupon-input" class="w-full h-11 px-md bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary text-body-md text-primary" placeholder="أدخل رمز الخصم (مثال: NAMA20)" type="text"/>
+              <button onclick="applyDiscountCode()" class="h-11 px-lg bg-primary hover:bg-primary-container text-white font-bold rounded-xl active:scale-95 transition-transform shadow">تطبيق</button>
+            </div>
+            <!-- Applied coupon indicator -->
+            <div id="applied-coupon-tag" class="hidden flex items-center justify-between bg-emerald-50 text-emerald-700 text-xs px-md py-2 rounded-xl">
+              <span>كود الخصم المطبق: <strong id="coupon-name"></strong></span>
+              <button onclick="removeDiscountCode()" class="text-error font-bold underline hover:no-underline">إلغاء</button>
+            </div>
+          </div>
+
+          <!-- Price Breakdown -->
+          <div class="space-y-sm border-t border-b border-surface-container py-md">
+            <div class="flex justify-between text-body-md">
+              <span class="text-outline">المجموع الفرعي:</span>
+              <span id="summary-subtotal" class="text-primary font-bold">0 ر.س</span>
+            </div>
+            <div id="discount-row" class="hidden flex justify-between text-body-md text-emerald-600">
+              <span>الخصم المطبق:</span>
+              <span id="summary-discount">0- ر.س</span>
+            </div>
+            <div class="flex justify-between text-body-md">
+              <span class="text-outline">رسوم الشحن:</span>
+              <span id="summary-shipping" class="text-primary font-bold">0 ر.س</span>
+            </div>
+            <p id="free-shipping-alert" class="text-[11px] text-secondary text-right"></p>
+          </div>
+
+          <!-- Total Price -->
+          <div class="flex justify-between items-center">
+            <span class="font-headline-sm text-primary font-bold">الإجمالي الكلي:</span>
+            <span id="summary-total" class="font-price-lg text-2xl text-secondary font-black">0 ر.س</span>
+          </div>
+
+          <!-- CTA Checkout -->
+          <a href="checkout.html" class="w-full h-12 bg-secondary-container hover:bg-secondary text-white font-bold rounded-xl active:scale-95 transition-all shadow flex items-center justify-center gap-sm">
+            <span>إتمام الشراء والدفع</span>
+            <span class="material-symbols-outlined">payments</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (Hidden on desktop) -->
+  <nav class="fixed bottom-0 left-0 right-0 w-full z-50 rounded-t-xl bg-surface/90 backdrop-blur-md shadow-[0_-4px_20px_rgba(26,43,60,0.08)] border-t border-surface-container flex flex-row-reverse justify-around items-center h-[72px] px-md pb-safe md:hidden">
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90" href="index.html">
+      <span class="material-symbols-outlined">home</span>
+      <span class="font-label-md text-[11px] mt-1">الرئيسية</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90" href="shop.html">
+      <span class="material-symbols-outlined">storefront</span>
+      <span class="font-label-md text-[11px] mt-1">المتجر</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-secondary font-bold active-dot group transition-all duration-200 active:scale-90 relative" href="cart.html">
+      <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">shopping_cart</span>
+      <span class="font-label-md text-[11px] mt-1">السلة</span>
+      <span class="cart-count-badge hidden absolute top-0 -right-1 px-1.5 py-0.5 bg-error text-white text-[9px] rounded-full flex items-center justify-center font-bold">0</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90" href="track.html">
+      <span class="material-symbols-outlined">local_shipping</span>
+      <span class="font-label-md text-[11px] mt-1">تتبع الطلب</span>
+    </a>
+  </nav>
+
+  <!-- Include App.js -->
+  <script src="js/app.js"></script>
+
+  <script>
+    let activeCoupon = sessionStorage.getItem("nama_applied_coupon") || "";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCart();
+      // استماع لأي تغييرات خارجية في السلة
+      window.addEventListener("cartUpdated", renderCart);
+    });
+
+    // عرض محتويات السلة
+    async function renderCart() {
+      const items = getCart();
+      const emptyBox = document.getElementById("empty-cart");
+      const cartBox = document.getElementById("cart-content");
+
+      if (items.length === 0) {
+        emptyBox.classList.remove("hidden");
+        cartBox.classList.add("hidden");
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+      cartBox.classList.remove("hidden");
+
+      // 1. توليد قائمة المنتجات المضافة (عرض المنتجات أولاً بمحاكاة سريعة لتجنب الانتظار)
+      const container = document.getElementById("cart-items-container");
+      
+      // 2. التواصل مع الباك اند للحصول على الحسابات الدقيقة ومطابقة المنتجات
+      try {
+        const response = await fetch(`${API_URL}/cart/calculate`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            items: items.map(i => ({ productId: i.productId, quantity: i.quantity })),
+            discountCode: activeCoupon
+          })
+        });
+
+        const json = await response.json();
+        
+        if (!response.ok) {
+          // إذا كان كوبون الخصم غير صالح بعد تعديل السلة
+          if (activeCoupon) {
+            removeDiscountCode();
+          } else {
+            console.error("فشل الحساب من الـ API:", json.message);
+          }
+          return;
+        }
+
+        const data = json.data;
+
+        // توليد المنتجات
+        container.innerHTML = data.items.map(item => `
+          <div class="bg-white p-md rounded-xl border border-surface-container flex flex-row-reverse gap-md items-center justify-between shadow-xs">
+            <div class="flex flex-row-reverse items-center gap-md">
+              <!-- image placeholder -->
+              <div class="w-16 h-16 rounded-xl overflow-hidden bg-surface-container-low shrink-0">
+                <img class="w-full h-full object-cover" src="https://placehold.co/100x100?text=${encodeURIComponent(item.name)}" alt="${item.name}"/>
+              </div>
+              <div class="space-y-xs">
+                <h4 class="font-body-md text-primary font-bold line-clamp-1">${item.name}</h4>
+                <p class="font-price-lg text-sm text-secondary font-bold">${item.price} ر.س <span class="text-outline text-xs font-normal">× ${item.quantity}</span></p>
+              </div>
+            </div>
+            
+            <div class="flex flex-col items-end gap-sm">
+              <!-- Delete Button -->
+              <button onclick="removeFromCart('${item.productId}')" class="text-outline hover:text-error active:scale-90 transition-all p-1">
+                <span class="material-symbols-outlined text-[20px]">delete</span>
+              </button>
+              
+              <!-- Quantity Selector -->
+              <div class="flex items-center gap-xs bg-surface-container rounded-lg p-0.5 border border-outline-variant scale-90">
+                <button onclick="changeQty('${item.productId}', ${item.quantity - 1})" class="w-6 h-6 rounded hover:bg-white text-primary flex items-center justify-center font-bold text-xs">-</button>
+                <span class="w-8 text-center font-bold text-xs text-primary">${item.quantity}</span>
+                <button onclick="changeQty('${item.productId}', ${item.quantity + 1})" class="w-6 h-6 rounded hover:bg-white text-primary flex items-center justify-center font-bold text-xs">+</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        // تحديث الحسابات في Summary
+        document.getElementById("summary-subtotal").textContent = `${data.subtotal} ر.س`;
+        document.getElementById("summary-shipping").textContent = `${data.shippingFee} ر.س`;
+        document.getElementById("summary-total").textContent = `${data.total} ر.س`;
+
+        // إظهار تنبيه الشحن المجاني
+        const freeAlert = document.getElementById("free-shipping-alert");
+        if (data.shippingFee === 0) {
+          freeAlert.textContent = "طلبك مؤهل للشحن المجاني! 🚚";
+          freeAlert.className = "text-[11px] text-emerald-600 text-right font-bold mt-1";
+        } else {
+          const diff = 300 - data.subtotal + data.discountValue;
+          freeAlert.textContent = `أضف بقيمة ${Math.round(diff)} ر.س إضافية للحصول على شحن مجاني!`;
+          freeAlert.className = "text-[11px] text-secondary text-right mt-1";
+        }
+
+        // إظهار كود الخصم إن وجد
+        const couponTag = document.getElementById("applied-coupon-tag");
+        const discRow = document.getElementById("discount-row");
+        const couponInput = document.getElementById("coupon-input");
+        if (data.discountCode) {
+          activeCoupon = data.discountCode;
+          sessionStorage.setItem("nama_applied_coupon", activeCoupon);
+          document.getElementById("coupon-name").textContent = data.discountCode;
+          couponTag.classList.remove("hidden");
+          discRow.classList.remove("hidden");
+          document.getElementById("summary-discount").textContent = `-${data.discountValue} ر.س`;
+          couponInput.value = "";
+          couponInput.disabled = true;
+        } else {
+          couponTag.classList.add("hidden");
+          discRow.classList.add("hidden");
+          couponInput.disabled = false;
+        }
+
+      } catch (err) {
+        console.error("فشل الاتصال بالباك اند لحساب السلة:", err);
+      }
+    }
+
+    // تعديل كمية المنتج
+    function changeQty(productId, quantity) {
+      updateCartQuantity(productId, quantity);
+    }
+
+    // تطبيق كود الخصم
+    async function applyDiscountCode() {
+      const code = document.getElementById("coupon-input").value.trim();
+      if (!code) {
+        showNotification("يرجى إدخال رمز كود الخصم أولاً", "error");
+        return;
+      }
+
+      activeCoupon = code;
+      await renderCart();
+      // تحقق إذا تم تفعيل الكود
+      if (sessionStorage.getItem("nama_applied_coupon") === code.toUpperCase()) {
+        showNotification("تم تفعيل كود الخصم بنجاح! 🎉");
+      }
+    }
+
+    // إزالة كود الخصم
+    function removeDiscountCode() {
+      activeCoupon = "";
+      sessionStorage.removeItem("nama_applied_coupon");
+      document.getElementById("coupon-input").disabled = false;
+      document.getElementById("coupon-input").value = "";
+      renderCart();
+      showNotification("تم إزالة كود الخصم.");
+    }
+  </script>
+</body>
+</html>

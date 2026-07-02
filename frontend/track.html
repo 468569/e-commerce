@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>تتبع الطلب - نـمـا</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#041627",
+            "primary-container": "#1a2b3c",
+            "secondary": "#865300",
+            "secondary-container": "#fea520",
+            "on-secondary-container": "#694000",
+            "surface": "#fbf9fa",
+            "surface-container-low": "#f5f3f4",
+            "surface-container": "#efedef",
+            "surface-container-high": "#e9e7e9",
+            "surface-container-highest": "#e4e2e3",
+            "on-surface": "#1b1c1d",
+            "on-surface-variant": "#44474c",
+            "outline": "#74777d",
+            "outline-variant": "#c4c6cd",
+            "error": "#ba1a1a",
+            "secondary-fixed-dim": "#ffb961",
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "0.75rem",
+            "xl": "1rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "lg": "24px",
+            "sm": "8px",
+            "gutter": "12px",
+            "md": "16px",
+            "xs": "4px",
+            "xl": "32px",
+            "container-margin": "20px"
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Arabic', 'Be Vietnam Pro', sans-serif;
+      background-color: #fbf9fa;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+    .timeline-line {
+      position: absolute;
+      top: 24px;
+      right: 11px;
+      width: 2px;
+      height: calc(100% - 16px);
+      background-color: #e4e2e3;
+      z-index: 0;
+    }
+    .timeline-line.active {
+      background-color: #865300;
+    }
+    .map-gradient {
+      background: linear-gradient(180deg, rgba(251, 249, 250, 0) 0%, rgba(251, 249, 250, 0.8) 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen pb-32">
+
+  <!-- Responsive Header Navbar -->
+  <header class="w-full top-0 sticky z-50 bg-surface/90 backdrop-blur-md border-b border-surface-container flex flex-row-reverse justify-between items-center px-container-margin py-md shadow-sm transition-all duration-300">
+    <div class="flex flex-row-reverse items-center gap-xl">
+      <!-- Back Button -->
+      <a href="index.html" class="p-2 rounded-full hover:bg-surface-container-low transition-colors active:scale-95 duration-150 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary">arrow_forward</span>
+      </a>
+      <!-- Title -->
+      <h1 class="font-headline-md text-headline-sm font-bold text-primary">تتبع الطلب</h1>
+    </div>
+    <div class="w-10"></div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-container-margin py-lg">
+    
+    <!-- 1. Search Form (Shown when no tracking info in URL, or error) -->
+    <div id="search-box" class="max-w-md mx-auto bg-white p-lg rounded-2xl border border-surface-container shadow-sm space-y-lg my-12">
+      <div class="text-center space-y-xs">
+        <span class="material-symbols-outlined text-[48px] text-secondary">explore</span>
+        <h2 class="font-headline-sm text-headline-sm text-primary font-bold">ابحث عن طلبك</h2>
+        <p class="text-outline text-xs">أدخل رقم الطلب ورقم الهاتف لتتبع حالة توصيل الشحنة</p>
+      </div>
+
+      <form onsubmit="handleSearch(event)" class="space-y-md">
+        <div class="space-y-xs">
+          <label class="font-label-lg text-primary block">رقم الطلب</label>
+          <input id="search-number" class="w-full h-11 px-md bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary text-body-md text-primary" placeholder="NAMA-XXXXXX" type="text" required/>
+        </div>
+        <div class="space-y-xs">
+          <label class="font-label-lg text-primary block">رقم الهاتف</label>
+          <input id="search-phone" class="w-full h-11 px-md bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary text-body-md text-primary" placeholder="05xxxxxxxx" type="tel" maxlength="10" required/>
+        </div>
+        <button type="submit" class="w-full h-12 bg-primary hover:bg-primary-container text-white font-bold rounded-xl active:scale-95 transition-all shadow flex items-center justify-center gap-sm">
+          <span>ابحث وتتبع</span>
+          <span class="material-symbols-outlined">search</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- 2. Loading State -->
+    <div id="loading-box" class="hidden text-center py-16 animate-pulse space-y-md">
+      <span class="material-symbols-outlined text-[64px] text-outline spin">sync</span>
+      <p class="text-on-surface-variant font-bold">جاري الاستعلام عن بيانات الطلب من قاعدة البيانات...</p>
+    </div>
+
+    <!-- 3. Tracking Details Layout (Responsive: 3 columns layout) -->
+    <div id="tracking-content" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
+      
+      <!-- Right/Main Column: Status Timeline & Order details (2 cols desktop) -->
+      <div class="lg:col-span-2 space-y-lg">
+        
+        <!-- Header status card -->
+        <div class="bg-white p-lg rounded-2xl border border-surface-container shadow-sm flex flex-row-reverse justify-between items-start">
+          <div class="space-y-xs">
+            <p class="font-label-md text-outline">رقم الطلب</p>
+            <h2 id="order-number-title" class="font-headline-sm text-headline-sm text-primary font-black">#NAMA-XXXXXX</h2>
+            <p class="text-xs text-outline">تاريخ الطلب: <span id="order-date">...</span></p>
+          </div>
+          <div id="status-badge" class="px-md py-1.5 rounded-full font-bold text-xs">
+            تحميل...
+          </div>
+        </div>
+
+        <!-- Status Timeline -->
+        <div class="bg-white p-lg rounded-2xl border border-surface-container shadow-sm space-y-lg">
+          <h3 class="font-headline-sm text-primary font-bold">مراحل الطلب</h3>
+          
+          <div class="space-y-lg relative">
+            
+            <!-- Step 1: PENDING -->
+            <div id="step-pending" class="flex gap-md relative">
+              <div class="flex flex-col items-center shrink-0">
+                <div class="step-icon w-6 h-6 rounded-full bg-surface-container-highest text-outline flex items-center justify-center z-10 font-bold text-xs">1</div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="space-y-xs">
+                <p class="font-label-lg font-bold text-primary">تم استلام الطلب</p>
+                <p class="text-[11px] text-outline">طلبك قيد المراجعة حالياً من قبل فريق العمل</p>
+              </div>
+            </div>
+
+            <!-- Step 2: CONFIRMED -->
+            <div id="step-confirmed" class="flex gap-md relative">
+              <div class="flex flex-col items-center shrink-0">
+                <div class="step-icon w-6 h-6 rounded-full bg-surface-container-highest text-outline flex items-center justify-center z-10 font-bold text-xs">2</div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="space-y-xs">
+                <p class="font-label-lg font-bold text-primary">تم تأكيد الطلب</p>
+                <p class="text-[11px] text-outline">تم التحقق من بيانات الدفع والشحن بنجاح</p>
+              </div>
+            </div>
+
+            <!-- Step 3: PROCESSING -->
+            <div id="step-processing" class="flex gap-md relative">
+              <div class="flex flex-col items-center shrink-0">
+                <div class="step-icon w-6 h-6 rounded-full bg-surface-container-highest text-outline flex items-center justify-center z-10 font-bold text-xs">3</div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="space-y-xs">
+                <p class="font-label-lg font-bold text-primary">جاري تجهيز الشحنة</p>
+                <p class="text-[11px] text-outline">يتم تغليف طلبك في مخازننا وتجهيزه للتسليم لشركة الشحن</p>
+              </div>
+            </div>
+
+            <!-- Step 4: SHIPPED -->
+            <div id="step-shipped" class="flex gap-md relative">
+              <div class="flex flex-col items-center shrink-0">
+                <div class="step-icon w-6 h-6 rounded-full bg-surface-container-highest text-outline flex items-center justify-center z-10 font-bold text-xs">4</div>
+                <div class="timeline-line"></div>
+              </div>
+              <div class="space-y-xs">
+                <p class="font-label-lg font-bold text-primary">تم الشحن</p>
+                <p class="text-[11px] text-outline">الشحنة حالياً مع المندوب وفي طريقها إلى عنوانك</p>
+              </div>
+            </div>
+
+            <!-- Step 5: DELIVERED -->
+            <div id="step-delivered" class="flex gap-md relative">
+              <div class="flex flex-col items-center shrink-0">
+                <div class="step-icon w-6 h-6 rounded-full bg-surface-container-highest text-outline flex items-center justify-center z-10 font-bold text-xs">5</div>
+              </div>
+              <div class="space-y-xs">
+                <p class="font-label-lg font-bold text-primary">تم التوصيل</p>
+                <p class="text-[11px] text-outline">تم تسليم الشحنة لعنوانك بنجاح، شكراً لتعاملك معنا!</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Order Items Summary Card -->
+        <div class="bg-white p-lg rounded-2xl border border-surface-container shadow-sm space-y-md">
+          <h3 class="font-headline-sm text-primary font-bold">تفاصيل الفاتورة</h3>
+          <div id="order-items-list" class="space-y-sm divide-y divide-surface-container">
+            <!-- Populated by JS -->
+          </div>
+          <!-- Pricing -->
+          <div class="space-y-xs pt-md text-xs text-on-surface-variant border-t border-surface-container">
+            <div class="flex justify-between">
+              <span>المجموع الفرعي:</span>
+              <span id="order-subtotal" class="font-bold text-primary">0 ر.س</span>
+            </div>
+            <div id="order-discount-row" class="hidden flex justify-between text-emerald-600">
+              <span>الخصم:</span>
+              <span id="order-discount">0- ر.س</span>
+            </div>
+            <div class="flex justify-between">
+              <span>رسوم الشحن:</span>
+              <span id="order-shipping" class="font-bold text-primary">0 ر.س</span>
+            </div>
+            <div class="flex justify-between text-sm font-black text-primary pt-sm border-t border-dashed border-outline-variant mt-sm">
+              <span>الإجمالي الكلي:</span>
+              <span id="order-total" class="text-secondary text-base">0 ر.س</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Left Column: Map & Expected time (1 col desktop) -->
+      <div class="space-y-lg">
+        
+        <!-- Expected Time Delivery Card -->
+        <div class="bg-white p-lg rounded-2xl border border-surface-container shadow-sm flex flex-col gap-sm">
+          <div class="flex items-center gap-sm flex-row-reverse justify-between">
+            <span class="material-symbols-outlined text-secondary text-3xl">schedule</span>
+            <div class="text-right">
+              <p class="font-label-md text-outline">وقت التوصيل المتوقع</p>
+              <h3 id="expected-time" class="font-headline-sm text-primary font-bold">خلال 48 ساعة</h3>
+            </div>
+          </div>
+          <p class="text-xs text-outline text-center border-t border-surface-container pt-sm mt-xs">طريقة الدفع المحددة: <strong id="payment-method-lbl" class="text-primary">الدفع عند الاستلام</strong></p>
+        </div>
+
+        <!-- Map Visualization Section -->
+        <div id="map-section" class="relative w-full h-56 rounded-2xl overflow-hidden border border-surface-container bg-white shadow-sm flex flex-col justify-end">
+          <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://placehold.co/600x400/eceff1/263238?text=Map+Route+NAMA'); filter: contrast(1.05) brightness(0.95);"></div>
+          <div class="absolute inset-0 map-gradient pointer-events-none"></div>
+          <div class="relative z-10 m-md bg-white p-md rounded-xl flex items-center gap-sm border border-surface-container-high shadow-md flex-row-reverse">
+            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-white text-[18px]">local_shipping</span>
+            </div>
+            <div class="text-right">
+              <p class="text-[9px] text-outline font-bold">السائق في الطريق</p>
+              <p class="text-[11px] text-primary font-bold">الشحنة غادرت المركز الرئيسي</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Track Another button -->
+        <button onclick="resetTracking()" class="w-full h-11 bg-surface-container hover:bg-surface-container-high text-primary font-bold rounded-xl active:scale-95 transition-all shadow-sm flex items-center justify-center gap-sm">
+          <span class="material-symbols-outlined">restart_alt</span>
+          <span>تتبع شحنة أخرى</span>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (Hidden on desktop) -->
+  <nav class="fixed bottom-0 left-0 right-0 w-full z-50 rounded-t-xl bg-surface/90 backdrop-blur-md shadow-[0_-4px_20px_rgba(26,43,60,0.08)] border-t border-surface-container flex flex-row-reverse justify-around items-center h-[72px] px-md pb-safe md:hidden">
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90" href="index.html">
+      <span class="material-symbols-outlined">home</span>
+      <span class="font-label-md text-[11px] mt-1">الرئيسية</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90" href="shop.html">
+      <span class="material-symbols-outlined">storefront</span>
+      <span class="font-label-md text-[11px] mt-1">المتجر</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90 relative" href="cart.html">
+      <span class="material-symbols-outlined">shopping_cart</span>
+      <span class="font-label-md text-[11px] mt-1">السلة</span>
+      <span class="cart-count-badge hidden absolute top-0 -right-1 px-1.5 py-0.5 bg-error text-white text-[9px] rounded-full flex items-center justify-center font-bold">0</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-secondary font-bold active-dot group transition-all duration-200 active:scale-90" href="track.html">
+      <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">local_shipping</span>
+      <span class="font-label-md text-[11px] mt-1">تتبع الطلب</span>
+    </a>
+  </nav>
+
+  <!-- Include App.js -->
+  <script src="js/app.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const number = urlParams.get("number");
+      const phone = urlParams.get("phone");
+
+      if (number) {
+        startTracking(number, phone || "");
+      } else {
+        showSearchForm();
+      }
+    });
+
+    // إظهار واجهة البحث
+    function showSearchForm() {
+      document.getElementById("search-box").classList.remove("hidden");
+      document.getElementById("loading-box").classList.add("hidden");
+      document.getElementById("tracking-content").classList.add("hidden");
+    }
+
+    // الاستعلام عن تتبع الشحنة من الـ API
+    async function startTracking(orderNumber, phone) {
+      document.getElementById("search-box").classList.add("hidden");
+      document.getElementById("loading-box").classList.remove("hidden");
+      document.getElementById("tracking-content").classList.add("hidden");
+
+      try {
+        const query = phone ? `?phone=${phone}` : "";
+        const response = await fetch(`${API_URL}/orders/track/${orderNumber}${query}`);
+        
+        const json = await response.json();
+
+        if (!response.ok) {
+          showNotification(json.message || "لم نجد طلباً مطابقاً للمدخلات", "error");
+          showSearchForm();
+          return;
+        }
+
+        const order = json.data;
+        displayTracking(order);
+
+      } catch (err) {
+        console.error("فشل الاتصال بالخادم للتتبع:", err);
+        showNotification("حدث خطأ أثناء التواصل مع الخادم للتتبع", "error");
+        showSearchForm();
+      }
+    }
+
+    // عرض تفاصيل الطلب وتحديث الجدول الزمني
+    function displayTracking(order) {
+      document.getElementById("loading-box").classList.add("hidden");
+      document.getElementById("tracking-content").classList.remove("hidden");
+
+      // تعبئة البيانات
+      document.getElementById("order-number-title").textContent = `#${order.orderNumber}`;
+      document.getElementById("order-date").textContent = new Date(order.createdAt).toLocaleDateString("ar-SA", {
+        year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      // تحديد نصوص طرق الدفع بالعربية
+      const paymentLabels = {
+        "CASH_ON_DELIVERY": "الدفع عند الاستلام (كاش / شبكة)",
+        "CARD": "بطاقة ائتمان / مدى",
+        "WALLET": "المحفظة الرقمية"
+      };
+      document.getElementById("payment-method-lbl").textContent = paymentLabels[order.paymentMethod] || order.paymentMethod;
+
+      // ضبط حالة شارة الطلب الرئيسية
+      const badge = document.getElementById("status-badge");
+      const statusMeta = getStatusMeta(order.status);
+      badge.textContent = statusMeta.text;
+      badge.className = `px-md py-1.5 rounded-full font-bold text-xs ${statusMeta.classes}`;
+
+      // إعداد الخط الزمني للحالة
+      updateTimeline(order.status);
+
+      // عرض المبالغ المالية
+      document.getElementById("order-subtotal").textContent = `${order.subtotal} ر.س`;
+      document.getElementById("order-shipping").textContent = `${order.shippingFee} ر.س`;
+      document.getElementById("order-total").textContent = `${order.total} ر.س`;
+      
+      const discRow = document.getElementById("order-discount-row");
+      if (order.discountValue > 0) {
+        discRow.classList.remove("hidden");
+        document.getElementById("order-discount").textContent = `-${order.discountValue} ر.س`;
+      } else {
+        discRow.classList.add("hidden");
+      }
+
+      // قائمة منتجات الطلب
+      const itemsList = document.getElementById("order-items-list");
+      itemsList.innerHTML = order.items.map(item => {
+        // حماية حالة عدم توفر تفاصيل المنتج (في حال حذفه مستقبلاً)
+        const name = item.product ? item.product.name : "منتج متنوع";
+        return `
+          <div class="flex flex-row-reverse justify-between items-center py-sm text-xs">
+            <div class="flex flex-row-reverse items-center gap-sm">
+              <div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px] text-outline">package_2</span>
+              </div>
+              <div class="text-right">
+                <p class="font-bold text-primary">${name}</p>
+                <p class="text-[10px] text-outline">الكمية: ${item.quantity} × ${item.price} ر.س</p>
+              </div>
+            </div>
+            <span class="font-bold text-secondary">${item.price * item.quantity} ر.س</span>
+          </div>
+        `;
+      }).join('');
+
+      // ضبط وقت التوصيل المتوقع
+      const timeEl = document.getElementById("expected-time");
+      if (order.status === "DELIVERED") {
+        timeEl.textContent = "تم توصيل الطلب بنجاح! 🎉";
+      } else if (order.status === "CANCELLED") {
+        timeEl.textContent = "تم إلغاء الطلب 🚫";
+      } else if (order.status === "SHIPPED") {
+        timeEl.textContent = "خلال ساعات اليوم";
+      } else {
+        timeEl.textContent = "خلال 24 إلى 48 ساعة";
+      }
+
+      // إخفاء أو إظهار الخريطة
+      const mapSec = document.getElementById("map-section");
+      if (order.status === "SHIPPED" || order.status === "DELIVERED") {
+        mapSec.classList.remove("hidden");
+      } else {
+        mapSec.classList.add("hidden");
+      }
+    }
+
+    // استخلاص تفاصيل حالات الطلب
+    function getStatusMeta(status) {
+      switch(status) {
+        case "PENDING":
+          return { text: "قيد المراجعة", classes: "bg-amber-50 text-amber-700 border border-amber-200" };
+        case "CONFIRMED":
+          return { text: "تم التأكيد", classes: "bg-blue-50 text-blue-700 border border-blue-200" };
+        case "PROCESSING":
+          return { text: "جاري التجهيز", classes: "bg-indigo-50 text-indigo-700 border border-indigo-200" };
+        case "SHIPPED":
+          return { text: "تم الشحن", classes: "bg-orange-50 text-orange-700 border border-orange-200" };
+        case "DELIVERED":
+          return { text: "تم التوصيل", classes: "bg-emerald-50 text-emerald-700 border border-emerald-200" };
+        case "CANCELLED":
+          return { text: "ملغي", classes: "bg-red-50 text-red-700 border border-red-200" };
+        default:
+          return { text: status, classes: "bg-surface-container-high text-outline" };
+      }
+    }
+
+    // تحديث الخط الزمني تفاعلياً
+    function updateTimeline(status) {
+      const steps = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
+      const currentIdx = steps.indexOf(status);
+
+      // التعامل مع حالة الإلغاء (إظهار كل الدوائر غير منشطة وعرض تنبيه ملغي)
+      if (status === "CANCELLED") {
+        document.querySelectorAll(".step-icon").forEach(icon => {
+          icon.className = "step-icon w-6 h-6 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center justify-center z-10 font-bold text-xs";
+          icon.innerHTML = `<span class="material-symbols-outlined text-[14px]">close</span>`;
+        });
+        document.querySelectorAll(".timeline-line").forEach(line => line.classList.remove("active"));
+        return;
+      }
+
+      steps.forEach((stepName, idx) => {
+        const stepEl = document.getElementById(`step-${stepName.toLowerCase()}`);
+        if (!stepEl) return;
+
+        const icon = stepEl.querySelector(".step-icon");
+        const line = stepEl.querySelector(".timeline-line");
+
+        if (idx <= currentIdx) {
+          // مكتمل أو نشط
+          icon.className = "step-icon w-6 h-6 rounded-full bg-secondary text-white flex items-center justify-center z-10 shadow-sm";
+          icon.innerHTML = `<span class="material-symbols-outlined text-white text-[14px]">check</span>`;
+          if (line) line.classList.add("active");
+        } else {
+          // لم يصل له بعد
+          icon.className = "step-icon w-6 h-6 rounded-full bg-surface-container-highest text-outline flex items-center justify-center border border-outline-variant z-10 font-bold text-xs";
+          icon.innerHTML = idx + 1;
+          if (line) line.classList.remove("active");
+        }
+      });
+    }
+
+    // معالجة البحث يدوياً
+    function handleSearch(e) {
+      e.preventDefault();
+      const number = document.getElementById("search-number").value.trim().toUpperCase();
+      const phone = document.getElementById("search-phone").value.trim();
+
+      if (!number || !phone) return;
+
+      // تحديث رابط المتصفح وعرض التتبع
+      const params = new URLSearchParams({ number, phone });
+      history.pushState(null, "", window.location.pathname + "?" + params.toString());
+      startTracking(number, phone);
+    }
+
+    // إعادة البحث وتصفير النموذج
+    function resetTracking() {
+      history.pushState(null, "", window.location.pathname);
+      document.getElementById("search-number").value = "";
+      document.getElementById("search-phone").value = "";
+      showSearchForm();
+    }
+  </script>
+</body>
+</html>

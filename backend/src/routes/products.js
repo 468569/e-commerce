@@ -1,34 +1,47 @@
 const express = require("express");
-const db = require("../lib/db");
+const prisma = require("../lib/prisma");
 const router = express.Router();
 
 // GET /api/products?search=&category=&featured=&page=&limit=
-router.get("/", (req, res, next) => {
+router.get("/", async (req, res, next) => {
   try {
     const { search, category, featured, page = 1, limit = 20 } = req.query;
 
-    let items = db.products.slice();
-
-    if (search) {
-      const q = String(search).trim().toLowerCase();
-      items = items.filter((p) => p.name.toLowerCase().includes(q));
-    }
-    if (category) {
-      const cat = db.categories.find((c) => c.slug === String(category));
-      items = items.filter((p) => p.categoryId === (cat && cat.id));
-    }
-    if (featured === "true") {
-      items = items.filter((p) => p.isFeatured);
-    }
-
-    const total = items.length;
     const take = Math.min(Number(limit) || 20, 100);
     const currentPage = Math.max(Number(page) || 1, 1);
     const skip = (currentPage - 1) * take;
-    const paginated = items.slice(skip, skip + take).map(db.withCategory);
+
+    const where = {};
+
+    if (search) {
+      const q = String(search).trim();
+      where.OR = [
+        { name: { contains: q, mode: "insensitive" } },
+        { description: { contains: q, mode: "insensitive" } },
+      ];
+    }
+
+    if (category) {
+      where.category = { slug: String(category) };
+    }
+
+    if (featured === "true") {
+      where.isFeatured = true;
+    }
+
+    const [items, total] = await Promise.all([
+      prisma.product.findMany({
+        where,
+        include: { category: true },
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.product.count({ where }),
+    ]);
 
     res.json({
-      data: paginated,
+      data: items,
       meta: { total, page: currentPage, limit: take, pages: Math.ceil(total / take) },
     });
   } catch (err) {
@@ -37,16 +50,19 @@ router.get("/", (req, res, next) => {
 });
 
 // GET /api/products/:id
-router.get("/:id", (req, res, next) => {
+router.get("/:id", async (req, res, next) => {
   try {
-    const product = db.products.find((p) => p.id === req.params.id);
+    const product = await prisma.product.findUnique({
+      where: { id: req.params.id },
+      include: { category: true },
+    });
     if (!product) {
       const err = new Error("المنتج غير موجود");
       err.status = 404;
       err.publicMessage = "المنتج غير موجود";
       return next(err);
     }
-    res.json({ data: db.withCategory(product) });
+    res.json({ data: product });
   } catch (err) {
     next(err);
   }

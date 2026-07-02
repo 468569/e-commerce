@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>المتجر - نـمـا</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#041627",
+            "primary-container": "#1a2b3c",
+            "secondary": "#865300",
+            "secondary-container": "#fea520",
+            "on-secondary-container": "#694000",
+            "surface": "#fbf9fa",
+            "surface-container-low": "#f5f3f4",
+            "surface-container": "#efedef",
+            "surface-container-high": "#e9e7e9",
+            "surface-container-highest": "#e4e2e3",
+            "on-surface": "#1b1c1d",
+            "on-surface-variant": "#44474c",
+            "outline": "#74777d",
+            "outline-variant": "#c4c6cd",
+            "error": "#ba1a1a",
+            "secondary-fixed-dim": "#ffb961",
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "0.75rem",
+            "xl": "1rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "lg": "24px",
+            "sm": "8px",
+            "gutter": "12px",
+            "md": "16px",
+            "xs": "4px",
+            "xl": "32px",
+            "container-margin": "20px"
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Arabic', 'Be Vietnam Pro', sans-serif;
+      background-color: #fbf9fa;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+    /* Hide scrollbar */
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen pb-32">
+
+  <!-- Responsive Header Navbar -->
+  <header class="w-full top-0 sticky z-50 bg-surface/90 backdrop-blur-md border-b border-surface-container flex flex-row-reverse justify-between items-center px-container-margin py-md shadow-sm transition-all duration-300">
+    <div class="flex flex-row-reverse items-center gap-xl">
+      <!-- Logo -->
+      <a href="index.html" class="font-headline-md text-headline-md font-bold text-primary">نـمـا</a>
+      
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex flex-row-reverse items-center gap-lg">
+        <a href="index.html" class="font-label-lg text-on-surface-variant hover:text-primary transition-colors">الرئيسية</a>
+        <a href="shop.html" class="font-label-lg text-secondary border-b-2 border-secondary pb-1">المتجر</a>
+        <a href="cart.html" class="font-label-lg text-on-surface-variant hover:text-primary transition-colors relative">
+          السلة
+          <span class="cart-count-badge hidden absolute -top-2 -left-3 px-1.5 py-0.5 bg-error text-white text-[10px] rounded-full flex items-center justify-center font-bold">0</span>
+        </a>
+        <a href="track.html" class="font-label-lg text-on-surface-variant hover:text-primary transition-colors">تتبع طلبك</a>
+      </nav>
+    </div>
+    
+    <!-- Actions (Cart) -->
+    <div class="flex items-center gap-md">
+      <a href="cart.html" class="relative p-2 rounded-full hover:bg-surface-container-low transition-colors active:scale-95 duration-150">
+        <span class="material-symbols-outlined text-primary">shopping_basket</span>
+        <span class="cart-count-badge hidden absolute -top-1 -left-1 px-1.5 py-0.5 bg-secondary text-white text-[9px] rounded-full flex items-center justify-center font-bold">0</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-container-margin py-lg space-y-lg">
+    
+    <!-- Search and Filter Bar -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-md items-center">
+      <!-- Search Input -->
+      <div class="relative group md:col-span-2">
+        <input id="search-input" class="w-full h-12 bg-surface-container-low rounded-xl px-12 text-right font-body-md border-none focus:ring-2 focus:ring-primary transition-all text-primary" placeholder="ابحث عن منتجاتك المفضلة..." type="text"/>
+        <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
+        <button id="clear-search-btn" class="hidden absolute left-4 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Categories Dropdown/Chips for desktop, sliding for mobile -->
+      <div class="md:col-span-2 flex items-center justify-between gap-sm">
+        <!-- Sort Selector -->
+        <div class="flex items-center gap-sm">
+          <span class="text-on-surface font-label-md shrink-0">ترتيب حسب:</span>
+          <select id="sort-select" class="h-10 px-md rounded-xl bg-surface-container-low border-none text-primary font-label-lg focus:ring-2 focus:ring-primary">
+            <option value="newest">الأحدث</option>
+            <option value="price_asc">السعر: من الأقل للأعلى</option>
+            <option value="price_desc">السعر: من الأعلى للأقل</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Sliding Chips -->
+    <section>
+      <div id="category-chips" class="flex gap-sm overflow-x-auto pb-sm hide-scrollbar flex-row-reverse">
+        <button onclick="selectCategory('')" id="cat-chip-all" class="flex-shrink-0 px-xl h-10 rounded-full bg-primary text-on-primary font-label-lg flex items-center justify-center transition-all active:scale-95 shadow-sm">الكل</button>
+        <!-- Categories populated by JS -->
+      </div>
+    </section>
+
+    <!-- Products Count Header -->
+    <section class="flex justify-between items-center border-b border-surface-container pb-md">
+      <div class="text-outline font-label-md">
+        <span id="products-count">جاري التحميل...</span> منتج متوفر
+      </div>
+    </section>
+
+    <!-- Products Grid (2 cols mobile, 3 cols tablet, 4 cols desktop) -->
+    <section>
+      <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-gutter">
+        <!-- Skeletons -->
+        <div class="animate-pulse bg-white rounded-xl border border-surface-container p-4 space-y-3">
+          <div class="aspect-square bg-surface-container-low rounded-lg"></div>
+          <div class="h-4 bg-surface-container-low rounded w-2/3"></div>
+          <div class="h-4 bg-surface-container-low rounded w-1/3"></div>
+        </div>
+        <div class="animate-pulse bg-white rounded-xl border border-surface-container p-4 space-y-3">
+          <div class="aspect-square bg-surface-container-low rounded-lg"></div>
+          <div class="h-4 bg-surface-container-low rounded w-2/3"></div>
+          <div class="h-4 bg-surface-container-low rounded w-1/3"></div>
+        </div>
+        <div class="animate-pulse bg-white rounded-xl border border-surface-container p-4 space-y-3">
+          <div class="aspect-square bg-surface-container-low rounded-lg"></div>
+          <div class="h-4 bg-surface-container-low rounded w-2/3"></div>
+          <div class="h-4 bg-surface-container-low rounded w-1/3"></div>
+        </div>
+        <div class="animate-pulse bg-white rounded-xl border border-surface-container p-4 space-y-3">
+          <div class="aspect-square bg-surface-container-low rounded-lg"></div>
+          <div class="h-4 bg-surface-container-low rounded w-2/3"></div>
+          <div class="h-4 bg-surface-container-low rounded w-1/3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pagination Section -->
+    <section class="flex justify-center items-center py-xl">
+      <div id="pagination-container" class="flex items-center gap-sm">
+        <!-- JS Populates this -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (Hidden on desktop) -->
+  <nav class="fixed bottom-0 left-0 right-0 w-full z-50 rounded-t-xl bg-surface/90 backdrop-blur-md shadow-[0_-4px_20px_rgba(26,43,60,0.08)] border-t border-surface-container flex flex-row-reverse justify-around items-center h-[72px] px-md pb-safe md:hidden">
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90" href="index.html">
+      <span class="material-symbols-outlined">home</span>
+      <span class="font-label-md text-[11px] mt-1">الرئيسية</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-secondary font-bold active-dot group transition-all duration-200 active:scale-90" href="shop.html">
+      <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">storefront</span>
+      <span class="font-label-md text-[11px] mt-1">المتجر</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90 relative" href="cart.html">
+      <span class="material-symbols-outlined">shopping_cart</span>
+      <span class="font-label-md text-[11px] mt-1">السلة</span>
+      <span class="cart-count-badge hidden absolute top-0 -right-1 px-1.5 py-0.5 bg-error text-white text-[9px] rounded-full flex items-center justify-center font-bold">0</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90" href="track.html">
+      <span class="material-symbols-outlined">local_shipping</span>
+      <span class="font-label-md text-[11px] mt-1">تتبع الطلب</span>
+    </a>
+  </nav>
+
+  <!-- Include App.js -->
+  <script src="js/app.js"></script>
+
+  <script>
+    // الحالة المحلية للمتجر
+    let currentCategory = "";
+    let currentSearch = "";
+    let currentFeatured = "";
+    let currentPage = 1;
+    let currentSort = "newest";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // قراءة البارامترات من العنوان
+      const urlParams = new URLSearchParams(window.location.search);
+      currentCategory = urlParams.get("category") || "";
+      currentSearch = urlParams.get("search") || "";
+      currentFeatured = urlParams.get("featured") || "";
+      currentPage = parseInt(urlParams.get("page")) || 1;
+
+      // ضبط خانة البحث
+      const searchInput = document.getElementById("search-input");
+      searchInput.value = currentSearch;
+      if (currentSearch) {
+        document.getElementById("clear-search-btn").classList.remove("hidden");
+      }
+
+      // البحث التفاعلي عند الكتابة (Debounce مبسط)
+      let searchTimeout;
+      searchInput.addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        const clearBtn = document.getElementById("clear-search-btn");
+        if (val) {
+          clearBtn.classList.remove("hidden");
+        } else {
+          clearBtn.classList.add("hidden");
+        }
+        
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+          currentSearch = val;
+          currentPage = 1;
+          updateURL();
+          loadProducts();
+        }, 400);
+      });
+
+      // مسح البحث
+      document.getElementById("clear-search-btn").addEventListener("click", () => {
+        searchInput.value = "";
+        currentSearch = "";
+        currentPage = 1;
+        document.getElementById("clear-search-btn").classList.add("hidden");
+        updateURL();
+        loadProducts();
+      });
+
+      // الفرز/الترتيب
+      document.getElementById("sort-select").addEventListener("change", (e) => {
+        currentSort = e.target.value;
+        loadProducts();
+      });
+
+      // تحميل البيانات الأساسية
+      loadCategoryChips();
+      loadProducts();
+    });
+
+    // تحديث رابط الـ URL بدون تحديث الصفحة
+    function updateURL() {
+      const params = new URLSearchParams();
+      if (currentCategory) params.set("category", currentCategory);
+      if (currentSearch) params.set("search", currentSearch);
+      if (currentFeatured) params.set("featured", currentFeatured);
+      if (currentPage > 1) params.set("page", currentPage);
+      
+      const newRelativePathQuery = window.location.pathname + (params.toString() ? "?" + params.toString() : "");
+      history.pushState(null, "", newRelativePathQuery);
+    }
+
+    // تحميل وتوليد تصنيفات الفلترة
+    async function loadCategoryChips() {
+      const container = document.getElementById("category-chips");
+      try {
+        const response = await fetch(`${API_URL}/categories`);
+        const json = await response.json();
+        const categories = json.data || [];
+
+        const chipsHtml = categories.map(cat => {
+          const isActive = cat.slug === currentCategory;
+          const activeClass = isActive 
+            ? "bg-primary text-on-primary" 
+            : "border border-outline-variant bg-surface text-on-surface-variant hover:bg-surface-container";
+          
+          return `
+            <button onclick="selectCategory('${cat.slug}')" id="cat-chip-${cat.slug}" class="flex-shrink-0 px-lg h-10 rounded-full font-label-lg flex items-center justify-center transition-all active:scale-95 shadow-sm ${activeClass}">
+              ${cat.name}
+            </button>
+          `;
+        }).join('');
+        
+        // الحفاظ على زر "الكل" كأول زر
+        const allActive = currentCategory === "";
+        const allBtn = document.getElementById("cat-chip-all");
+        if (allActive) {
+          allBtn.className = "flex-shrink-0 px-xl h-10 rounded-full bg-primary text-on-primary font-label-lg flex items-center justify-center transition-all active:scale-95 shadow-sm";
+        } else {
+          allBtn.className = "flex-shrink-0 px-xl h-10 rounded-full border border-outline-variant bg-surface text-on-surface-variant font-label-lg flex items-center justify-center transition-all hover:bg-surface-container active:scale-95 shadow-sm";
+        }
+
+        container.innerHTML = `<button onclick="selectCategory('')" id="cat-chip-all" class="${allBtn.className}">الكل</button>` + chipsHtml;
+      } catch (err) {
+        console.error("خطأ في تحميل رقاقات التصنيفات:", err);
+      }
+    }
+
+    // اختيار تصنيف وتحديث الواجهة
+    function selectCategory(slug) {
+      currentCategory = slug;
+      currentPage = 1;
+      updateURL();
+      
+      // تحديث مظهر الأزرار
+      const allButtons = document.querySelectorAll("#category-chips button");
+      allButtons.forEach(btn => {
+        btn.className = "flex-shrink-0 px-lg h-10 rounded-full border border-outline-variant bg-surface text-on-surface-variant font-label-lg flex items-center justify-center transition-all hover:bg-surface-container active:scale-95 shadow-sm";
+      });
+
+      const selectedBtn = slug ? document.getElementById(`cat-chip-${slug}`) : document.getElementById("cat-chip-all");
+      if (selectedBtn) {
+        selectedBtn.className = "flex-shrink-0 px-xl h-10 rounded-full bg-primary text-on-primary font-label-lg flex items-center justify-center transition-all active:scale-95 shadow-sm";
+      }
+
+      loadProducts();
+    }
+
+    // تحميل وعرض المنتجات بناءً على الفلاتر والصفحة الحالية
+    async function loadProducts() {
+      const grid = document.getElementById("products-grid");
+      const countEl = document.getElementById("products-count");
+      
+      grid.innerHTML = `
+        <div class="animate-pulse bg-white rounded-xl border border-surface-container p-4 space-y-3">
+          <div class="aspect-square bg-surface-container-low rounded-lg"></div>
+          <div class="h-4 bg-surface-container-low rounded w-2/3"></div>
+        </div>
+        <div class="animate-pulse bg-white rounded-xl border border-surface-container p-4 space-y-3">
+          <div class="aspect-square bg-surface-container-low rounded-lg"></div>
+          <div class="h-4 bg-surface-container-low rounded w-2/3"></div>
+        </div>
+      `;
+
+      try {
+        const queryParams = new URLSearchParams({
+          page: currentPage,
+          limit: 8,
+          search: currentSearch,
+          category: currentCategory,
+          featured: currentFeatured
+        });
+
+        const response = await fetch(`${API_URL}/products?${queryParams.toString()}`);
+        const json = await response.json();
+        let products = json.data || [];
+        const meta = json.meta || { total: 0, pages: 1 };
+
+        countEl.textContent = meta.total;
+
+        if (products.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full py-16 text-center space-y-md">
+              <span class="material-symbols-outlined text-[64px] text-outline">search_off</span>
+              <p class="text-on-surface-variant font-bold text-lg">عذراً، لم نجد أي منتجات تطابق بحثك أو خياراتك.</p>
+              <button onclick="resetFilters()" class="px-xl py-2 rounded-xl bg-secondary-container text-on-secondary-container font-bold">عرض جميع المنتجات</button>
+            </div>
+          `;
+          document.getElementById("pagination-container").innerHTML = "";
+          return;
+        }
+
+        // فرز يدوي بسيط بناءً على الاختيار
+        if (currentSort === "price_asc") {
+          products.sort((a, b) => a.price - b.price);
+        } else if (currentSort === "price_desc") {
+          products.sort((a, b) => b.price - a.price);
+        }
+
+        grid.innerHTML = products.map(prod => {
+          const discountTag = prod.compareAtPrice && prod.compareAtPrice > prod.price
+            ? `<div class="absolute top-2 right-2 px-2 py-0.5 bg-error text-white rounded-md font-bold text-[10px] shadow-sm">خصم ${Math.round((1 - prod.price/prod.compareAtPrice)*100)}%</div>`
+            : '';
+
+          const comparePrice = prod.compareAtPrice && prod.compareAtPrice > prod.price
+            ? `<span class="text-outline text-xs line-through ml-2">${prod.compareAtPrice} ر.س</span>`
+            : '';
+
+          return `
+            <div class="bg-white rounded-xl border border-surface-container overflow-hidden shadow-[0_4px_12px_rgba(26,43,60,0.04)] hover:shadow-[0_8px_24px_rgba(26,43,60,0.08)] group transition-all duration-300 flex flex-col justify-between">
+              <div class="aspect-square relative overflow-hidden bg-surface-container-lowest">
+                <a href="product.html?id=${prod.id}">
+                  <img class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" src="${prod.images[0] || 'https://placehold.co/600x600?text=Product'}" alt="${prod.name}"/>
+                </a>
+                ${discountTag}
+                <button onclick="toggleFav('${prod.id}', this)" class="absolute top-2 left-2 w-8 h-8 rounded-full bg-white/80 hover:bg-white backdrop-blur shadow-sm flex items-center justify-center text-outline hover:text-error active:scale-90 transition-all">
+                  <span class="material-symbols-outlined text-[18px]">favorite</span>
+                </button>
+              </div>
+              
+              <div class="p-md flex flex-col justify-between flex-1 space-y-2">
+                <div>
+                  <span class="font-label-md text-xs text-secondary block mb-1 font-bold">${prod.category ? prod.category.name : 'متنوع'}</span>
+                  <a href="product.html?id=${prod.id}" class="font-body-md text-body-md text-primary font-bold line-clamp-2 hover:text-secondary-container transition-colors block h-12">
+                    ${prod.name}
+                  </a>
+                  <div class="flex items-center gap-xs text-xs text-outline mt-1">
+                    <span class="material-symbols-outlined text-[13px] text-secondary" style="font-variation-settings: 'FILL' 1;">star</span>
+                    <span>${prod.rating || '4.5'}</span>
+                    <span class="mx-1">•</span>
+                    <span>المخزون: ${prod.stock}</span>
+                  </div>
+                </div>
+                
+                <div class="flex justify-between items-center pt-2">
+                  <div class="flex flex-col">
+                    <span class="font-price-lg text-price-lg text-primary font-extrabold">${prod.price} <span class="text-xs font-normal">ر.س</span></span>
+                    ${comparePrice}
+                  </div>
+                  <button onclick="addToCart('${prod.id}')" class="w-10 h-10 rounded-xl bg-secondary-container hover:bg-secondary text-white hover:text-white flex items-center justify-center active:scale-90 transition-all shadow-sm">
+                    <span class="material-symbols-outlined">add_shopping_cart</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // توليد التصفح
+        renderPagination(meta.pages);
+      } catch (err) {
+        console.error("خطأ في تحميل المنتجات:", err);
+        grid.innerHTML = `<p class="text-error py-8 col-span-full text-center">حدث خطأ أثناء الاتصال بقاعدة البيانات والـ API.</p>`;
+      }
+    }
+
+    // إعداد أزرار الصفحات
+    function renderPagination(totalPages) {
+      const container = document.getElementById("pagination-container");
+      if (totalPages <= 1) {
+        container.innerHTML = "";
+        return;
+      }
+
+      let html = "";
+      // زر السابق
+      const prevDisabled = currentPage === 1 ? "opacity-40 pointer-events-none" : "";
+      html += `
+        <button onclick="changePage(${currentPage - 1})" class="p-2 rounded-xl bg-surface-container text-primary hover:bg-surface-container-high active:scale-95 transition-all ${prevDisabled}">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      `;
+
+      for (let i = 1; i <= totalPages; i++) {
+        const isActive = i === currentPage;
+        const activeClass = isActive 
+          ? "bg-primary text-white font-bold scale-105" 
+          : "bg-surface-container text-primary hover:bg-surface-container-high";
+        
+        html += `
+          <button onclick="changePage(${i})" class="w-10 h-10 rounded-xl transition-all active:scale-95 ${activeClass}">
+            ${i}
+          </button>
+        `;
+      }
+
+      // زر التالي
+      const nextDisabled = currentPage === totalPages ? "opacity-40 pointer-events-none" : "";
+      html += `
+        <button onclick="changePage(${currentPage + 1})" class="p-2 rounded-xl bg-surface-container text-primary hover:bg-surface-container-high active:scale-95 transition-all ${nextDisabled}">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function changePage(page) {
+      currentPage = page;
+      updateURL();
+      loadProducts();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetFilters() {
+      currentCategory = "";
+      currentSearch = "";
+      currentFeatured = "";
+      currentPage = 1;
+      document.getElementById("search-input").value = "";
+      document.getElementById("clear-search-btn").classList.add("hidden");
+      updateURL();
+      loadCategoryChips();
+      loadProducts();
+    }
+
+    function toggleFav(id, btn) {
+      const icon = btn.querySelector('.material-symbols-outlined');
+      const isFilled = icon.style.fontVariationSettings && icon.style.fontVariationSettings.includes("'FILL' 1");
+      if (isFilled) {
+        icon.style.fontVariationSettings = "'FILL' 0";
+        icon.classList.remove('text-error');
+      } else {
+        icon.style.fontVariationSettings = "'FILL' 1";
+        icon.classList.add('text-error');
+        showNotification("تم إضافة المنتج للمفضلة! ❤️");
+      }
+    }
+  </script>
+</body>
+</html>

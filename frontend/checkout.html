@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>إتمام الشراء - نـمـا</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#041627",
+            "primary-container": "#1a2b3c",
+            "secondary": "#865300",
+            "secondary-container": "#fea520",
+            "on-secondary-container": "#694000",
+            "surface": "#fbf9fa",
+            "surface-container-low": "#f5f3f4",
+            "surface-container": "#efedef",
+            "surface-container-high": "#e9e7e9",
+            "surface-container-highest": "#e4e2e3",
+            "on-surface": "#1b1c1d",
+            "on-surface-variant": "#44474c",
+            "outline": "#74777d",
+            "outline-variant": "#c4c6cd",
+            "error": "#ba1a1a",
+            "secondary-fixed-dim": "#ffb961",
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "0.75rem",
+            "xl": "1rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "lg": "24px",
+            "sm": "8px",
+            "gutter": "12px",
+            "md": "16px",
+            "xs": "4px",
+            "xl": "32px",
+            "container-margin": "20px"
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Arabic', 'Be Vietnam Pro', sans-serif;
+      background-color: #fbf9fa;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen pb-32">
+
+  <!-- Responsive Header Navbar -->
+  <header class="w-full top-0 sticky z-50 bg-surface/90 backdrop-blur-md border-b border-surface-container flex flex-row-reverse justify-between items-center px-container-margin py-md shadow-sm transition-all duration-300">
+    <div class="flex flex-row-reverse items-center gap-xl">
+      <!-- Back Button -->
+      <a href="cart.html" class="p-2 rounded-full hover:bg-surface-container-low transition-colors active:scale-95 duration-150 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary">arrow_forward</span>
+      </a>
+      <!-- Title -->
+      <h1 class="font-headline-md text-headline-sm font-bold text-primary">إتمام الشراء</h1>
+    </div>
+    <div class="w-10"></div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-container-margin py-lg space-y-xl">
+    
+    <!-- Progress Stepper -->
+    <section class="max-w-xl mx-auto flex justify-between items-center relative py-sm">
+      <div class="absolute top-1/2 left-0 w-full h-[2px] bg-surface-container-highest -translate-y-1/2 z-0"></div>
+      <div class="absolute top-1/2 right-0 w-[50%] h-[2px] bg-secondary-container -translate-y-1/2 z-0"></div>
+      <div class="relative z-10 flex flex-col items-center gap-xs">
+        <div class="w-8 h-8 rounded-full bg-secondary-container text-white flex items-center justify-center shadow-md">
+          <span class="material-symbols-outlined text-[18px]">check</span>
+        </div>
+        <span class="font-label-md text-xs text-secondary font-bold">السلة</span>
+      </div>
+      <div class="relative z-10 flex flex-col items-center gap-xs">
+        <div class="w-8 h-8 rounded-full bg-secondary-container text-white flex items-center justify-center shadow-md border-4 border-surface">
+          <span class="font-label-md text-xs">2</span>
+        </div>
+        <span class="font-label-md text-xs text-secondary font-bold">الشحن والدفع</span>
+      </div>
+      <div class="relative z-10 flex flex-col items-center gap-xs">
+        <div class="w-8 h-8 rounded-full bg-surface-container-highest text-outline flex items-center justify-center border-4 border-surface">
+          <span class="font-label-md text-xs">3</span>
+        </div>
+        <span class="font-label-md text-xs text-outline">تأكيد الطلب</span>
+      </div>
+    </section>
+
+    <!-- Checkout Grid Layout (Responsive: Column on Mobile, 2 Columns on Desktop) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-lg items-start">
+      
+      <!-- Right Side: Shipping & Payment Form (2 cols desktop) -->
+      <div class="lg:col-span-2 space-y-lg">
+        
+        <!-- Shipping Information -->
+        <section class="space-y-md">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-primary">local_shipping</span>
+            <h2 class="font-headline-sm text-headline-sm text-primary font-bold">بيانات الشحن</h2>
+          </div>
+          <div class="bg-white p-lg rounded-2xl border border-surface-container shadow-sm space-y-md">
+            <div class="space-y-xs">
+              <label class="font-label-lg text-primary font-bold block">الاسم الكامل</label>
+              <input id="customer-name" class="w-full h-12 px-md bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary text-body-md text-primary" placeholder="أدخل اسمك بالكامل" type="text" required/>
+            </div>
+            
+            <div class="space-y-xs">
+              <label class="font-label-lg text-primary font-bold block">رقم الجوال</label>
+              <div class="relative">
+                <input id="customer-phone" class="w-full h-12 px-md bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary text-body-md text-primary text-left" dir="ltr" placeholder="05xxxxxxxx" type="tel" maxlength="10" required/>
+                <span class="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-outline text-body-sm text-right pl-2 border-l border-outline-variant">المملكة العربية السعودية</span>
+              </div>
+              <p class="text-[10px] text-outline">يجب أن يبدأ بـ 05 ويتكون من 10 أرقام</p>
+            </div>
+
+            <div class="space-y-xs">
+              <label class="font-label-lg text-primary font-bold block">العنوان بالتفصيل</label>
+              <textarea id="customer-address" class="w-full p-md bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary text-body-md text-primary resize-none" placeholder="اسم المدينة، الحي، الشارع، رقم المنزل" rows="3" required></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Payment Options -->
+        <section class="space-y-md">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-primary">payments</span>
+            <h2 class="font-headline-sm text-headline-sm text-primary font-bold">طريقة الدفع</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-sm">
+            <!-- COD -->
+            <label class="relative flex items-center p-md bg-white border-2 border-secondary-container rounded-xl cursor-pointer shadow-sm group hover:bg-surface-container-low transition-all">
+              <input checked="" class="hidden" name="payment" type="radio" value="CASH_ON_DELIVERY" onchange="selectPaymentMethod(this)"/>
+              <div class="flex-1 flex items-center gap-md">
+                <div class="w-10 h-10 rounded-lg bg-secondary-container/10 text-secondary flex items-center justify-center">
+                  <span class="material-symbols-outlined">local_post_office</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-body-md font-bold text-primary">الدفع عند الاستلام</span>
+                  <span class="font-label-md text-xs text-outline">رسوم إضافية 0 ر.س</span>
+                </div>
+              </div>
+            </label>
+            <!-- Card -->
+            <label class="relative flex items-center p-md bg-white border border-surface-container rounded-xl cursor-pointer shadow-sm group hover:bg-surface-container-low transition-all">
+              <input class="hidden" name="payment" type="radio" value="CARD" onchange="selectPaymentMethod(this)"/>
+              <div class="flex-1 flex items-center gap-md">
+                <div class="w-10 h-10 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined">credit_card</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-body-md font-bold text-primary">بطاقة مدى / ائتمان</span>
+                  <span class="font-label-md text-xs text-outline">آمن وسريع</span>
+                </div>
+              </div>
+            </label>
+            <!-- Wallet -->
+            <label class="relative flex items-center p-md bg-white border border-surface-container rounded-xl cursor-pointer shadow-sm group hover:bg-surface-container-low transition-all">
+              <input class="hidden" name="payment" type="radio" value="WALLET" onchange="selectPaymentMethod(this)"/>
+              <div class="flex-1 flex items-center gap-md">
+                <div class="w-10 h-10 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined">account_balance_wallet</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-body-md font-bold text-primary">محفظة رقمية</span>
+                  <span class="font-label-md text-xs text-outline">ابل باي / STC Pay</span>
+                </div>
+              </div>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <!-- Left Side: Order Review (1 col desktop) -->
+      <div class="space-y-lg">
+        <h2 class="font-headline-sm text-headline-sm text-primary font-bold">مراجعة المنتجات</h2>
+        <div class="bg-white p-lg rounded-2xl border border-surface-container shadow-sm space-y-lg">
+          
+          <!-- Products Mini-List -->
+          <div id="checkout-items" class="space-y-sm max-h-56 overflow-y-auto pl-1">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Pricing Breakdown -->
+          <div class="space-y-sm border-t border-b border-surface-container py-md text-sm text-on-surface-variant">
+            <div class="flex justify-between">
+              <span>المجموع الفرعي:</span>
+              <span id="subtotal-val" class="font-bold text-primary">0 ر.س</span>
+            </div>
+            <div id="discount-row" class="hidden flex justify-between text-emerald-600">
+              <span>الخصم المطبق:</span>
+              <span id="discount-val">0- ر.س</span>
+            </div>
+            <div class="flex justify-between">
+              <span>رسوم الشحن والتوصيل:</span>
+              <span id="shipping-val" class="font-bold text-primary">0 ر.س</span>
+            </div>
+          </div>
+
+          <!-- Total price -->
+          <div class="flex justify-between items-center">
+            <span class="font-label-lg text-primary font-bold">الإجمالي الكلي:</span>
+            <span id="total-val" class="font-price-lg text-2xl text-secondary font-black">0 ر.س</span>
+          </div>
+
+          <!-- Confirm Order Button -->
+          <button onclick="submitOrder()" class="w-full h-12 bg-secondary-container hover:bg-secondary text-white font-bold rounded-xl active:scale-95 transition-all shadow flex items-center justify-center gap-sm">
+            <span>تأكيد وشراء الطلب</span>
+            <span class="material-symbols-outlined">done_all</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Include App.js -->
+  <script src="js/app.js"></script>
+
+  <script>
+    let activePayment = "CASH_ON_DELIVERY";
+    const coupon = sessionStorage.getItem("nama_applied_coupon") || "";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const cart = getCart();
+      if (cart.length === 0) {
+        window.location.href = "index.html";
+        return;
+      }
+      loadCheckoutSummary();
+    });
+
+    // تحميل ملخص الحساب وجلب البيانات من السلة
+    async function loadCheckoutSummary() {
+      const items = getCart();
+      const listContainer = document.getElementById("checkout-items");
+      
+      try {
+        const response = await fetch(`${API_URL}/cart/calculate`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            items: items.map(i => ({ productId: i.productId, quantity: i.quantity })),
+            discountCode: coupon
+          })
+        });
+
+        const json = await response.json();
+        if (!response.ok) {
+          console.error("فشل الحساب:", json.message);
+          return;
+        }
+
+        const data = json.data;
+
+        // عرض العناصر المصغرة
+        listContainer.innerHTML = data.items.map(item => `
+          <div class="flex flex-row-reverse items-center justify-between py-1 text-xs">
+            <div class="flex flex-row-reverse items-center gap-sm">
+              <span class="font-bold text-primary">${item.name}</span>
+              <span class="text-outline">(${item.quantity}×)</span>
+            </div>
+            <span class="font-bold text-secondary">${item.lineTotal} ر.س</span>
+          </div>
+        `).join('');
+
+        // تحديث المبالغ
+        document.getElementById("subtotal-val").textContent = `${data.subtotal} ر.س`;
+        document.getElementById("shipping-val").textContent = `${data.shippingFee} ر.س`;
+        document.getElementById("total-val").textContent = `${data.total} ر.س`;
+
+        if (data.discountValue > 0) {
+          document.getElementById("discount-row").classList.remove("hidden");
+          document.getElementById("discount-val").textContent = `-${data.discountValue} ر.س`;
+        }
+
+      } catch (err) {
+        console.error("حدث خطأ في تحديث الملخص:", err);
+      }
+    }
+
+    // تحديد طريقة الدفع وتغيير حدود الصندوق
+    function selectPaymentMethod(radioInput) {
+      activePayment = radioInput.value;
+
+      // إزالة الحدود من كل الصناديق
+      const labels = radioInput.closest(".grid").querySelectorAll("label");
+      labels.forEach(lbl => {
+        lbl.className = "relative flex items-center p-md bg-white border border-surface-container rounded-xl cursor-pointer shadow-sm group hover:bg-surface-container-low transition-all";
+        const iconDiv = lbl.querySelector(".w-10");
+        iconDiv.className = "w-10 h-10 rounded-lg bg-surface-container-highest text-primary flex items-center justify-center";
+      });
+
+      // إضافة الحدود للصندوق المختار
+      const selectedLabel = radioInput.closest("label");
+      selectedLabel.className = "relative flex items-center p-md bg-white border-2 border-secondary-container rounded-xl cursor-pointer shadow-sm group hover:bg-surface-container-low transition-all";
+      const selectedIconDiv = selectedLabel.querySelector(".w-10");
+      selectedIconDiv.className = "w-10 h-10 rounded-lg bg-secondary-container/10 text-secondary flex items-center justify-center";
+    }
+
+    // إرسال الطلب وإتمام الشراء
+    async function submitOrder() {
+      const name = document.getElementById("customer-name").value.trim();
+      const phone = document.getElementById("customer-phone").value.trim();
+      const address = document.getElementById("customer-address").value.trim();
+
+      if (!name || !phone || !address) {
+        showNotification("يرجى تعبئة كافة الحقول المطلوبة لشحن الطلب", "error");
+        return;
+      }
+
+      // التحقق من صحة الجوال
+      const phoneRegex = /^05\d{8}$/;
+      if (!phoneRegex.test(phone)) {
+        showNotification("يرجى إدخال رقم جوال سعودي صحيح (مثال: 0512345678)", "error");
+        return;
+      }
+
+      const cart = getCart();
+
+      const payload = {
+        customerName: name,
+        customerPhone: phone,
+        address: address,
+        paymentMethod: activePayment,
+        discountCode: coupon,
+        items: cart.map(i => ({ productId: i.productId, quantity: i.quantity }))
+      };
+
+      try {
+        const response = await fetch(`${API_URL}/orders`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const json = await response.json();
+
+        if (!response.ok) {
+          showNotification(json.message || "عذراً، فشل إتمام الطلب، يرجى المحاولة لاحقاً", "error");
+          return;
+        }
+
+        const createdOrder = json.data;
+
+        // تفريغ السلة والكوبونات المطبقة
+        clearCart();
+        sessionStorage.removeItem("nama_applied_coupon");
+
+        // إشعار نجاح
+        showNotification("تم تسجيل طلبك بنجاح! جاري توجيهك للتتبع... 🎉");
+
+        // التوجيه لصفحة التتبع بعد ثانيتين
+        setTimeout(() => {
+          window.location.href = `track.html?number=${createdOrder.orderNumber}&phone=${phone}`;
+        }, 2000);
+
+      } catch (err) {
+        console.error("فشل إتمام الشراء والتسجيل:", err);
+        showNotification("عذراً، فشل الاتصال بالخادم، يرجى التحقق من اتصالك بالإنترنت", "error");
+      }
+    }
+  </script>
+</body>
+</html>

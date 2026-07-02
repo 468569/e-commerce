@@ -1,5 +1,5 @@
 const express = require("express");
-const db = require("../lib/db");
+const prisma = require("../lib/prisma");
 const adminAuth = require("../middleware/adminAuth");
 const router = express.Router();
 
@@ -14,7 +14,7 @@ function generateOrderNumber() {
 }
 
 // POST /api/orders  (صفحة إتمام الشراء)
-router.post("/", (req, res, next) => {
+router.post("/", async (req, res, next) => {
   try {
     const { customerName, customerPhone, address, paymentMethod, items, discountCode } = req.body;
 
@@ -32,85 +32,123 @@ router.post("/", (req, res, next) => {
     }
     const method = VALID_PAYMENT_METHODS.includes(paymentMethod) ? paymentMethod : "CASH_ON_DELIVERY";
 
-    let subtotal = 0;
-    const orderItemsData = [];
-    for (const item of items) {
-      const product = db.products.find((p) => p.id === item.productId);
-      if (!product) {
-        const err = new Error(`منتج غير موجود: ${item.productId}`);
-        err.status = 400;
-        err.publicMessage = "أحد المنتجات في السلة غير متوفر";
-        return next(err);
+    const resultOrder = await prisma.$transaction(async (tx) => {
+      const orderItemsData = [];
+      let subtotal = 0;
+
+      for (const item of items) {
+        const product = await tx.product.findUnique({
+          where: { id: item.productId },
+        });
+        if (!product) {
+          throw new Error(`PRODUCT_NOT_FOUND:${item.productId}`);
+        }
+        const quantity = Math.max(1, Number(item.quantity) || 1);
+        if (product.stock < quantity) {
+          throw new Error(`INSUFFICIENT_STOCK:${product.name}`);
+        }
+
+        // تحديث المخزون
+        await tx.product.update({
+          where: { id: product.id },
+          data: {
+            stock: {
+              decrement: quantity,
+            },
+          },
+        });
+
+        subtotal += product.price * quantity;
+        orderItemsData.push({
+          productId: product.id,
+          quantity,
+          price: product.price,
+        });
       }
-      const quantity = Math.max(1, Number(item.quantity) || 1);
-      if (product.stock < quantity) {
-        const err = new Error(`الكمية غير متوفرة لمنتج: ${product.name}`);
-        err.status = 400;
-        err.publicMessage = `الكمية المطلوبة من "${product.name}" غير متوفرة حالياً`;
-        return next(err);
+
+      let discountValue = 0;
+      let appliedCode = null;
+      if (discountCode) {
+        const discount = await tx.discountCode.findUnique({
+          where: { code: String(discountCode).toUpperCase() },
+        });
+        if (discount && discount.active && (!discount.expiresAt || discount.expiresAt > new Date())) {
+          discountValue = Math.round(subtotal * (discount.percentOff / 100) * 100) / 100;
+          appliedCode = discount.code;
+        }
       }
-      subtotal += product.price * quantity;
-      orderItemsData.push({
-        productId: product.id,
-        name: product.name,
-        quantity,
-        price: product.price,
+
+      const afterDiscount = subtotal - discountValue;
+      const shippingFee = afterDiscount >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+      const total = afterDiscount + shippingFee;
+
+      const orderNumber = generateOrderNumber();
+
+      const order = await tx.order.create({
+        data: {
+          orderNumber,
+          status: "PENDING",
+          customerName,
+          customerPhone,
+          address,
+          paymentMethod: method,
+          subtotal,
+          discountCode: appliedCode,
+          discountValue,
+          shippingFee,
+          total,
+          items: {
+            create: orderItemsData,
+          },
+        },
+        include: {
+          items: {
+            include: {
+              product: true,
+            },
+          },
+        },
       });
-    }
 
-    let discountValue = 0;
-    let appliedCode = null;
-    if (discountCode) {
-      const discount = db.discountCodes.find((d) => d.code === String(discountCode).toUpperCase());
-      if (discount && discount.active && (!discount.expiresAt || discount.expiresAt > new Date())) {
-        discountValue = Math.round(subtotal * (discount.percentOff / 100) * 100) / 100;
-        appliedCode = discount.code;
-      }
-    }
+      return order;
+    });
 
-    const afterDiscount = subtotal - discountValue;
-    const shippingFee = afterDiscount >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
-    const total = afterDiscount + shippingFee;
-
-    const order = {
-      id: db.id("order"),
-      orderNumber: generateOrderNumber(),
-      status: "PENDING",
-      customerName,
-      customerPhone,
-      address,
-      paymentMethod: method,
-      subtotal,
-      discountCode: appliedCode,
-      discountValue,
-      shippingFee,
-      total,
-      items: orderItemsData,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    // خصم الكمية من المخزون (في الذاكرة)
-    for (const item of orderItemsData) {
-      const product = db.products.find((p) => p.id === item.productId);
-      product.stock -= item.quantity;
-    }
-
-    db.orders.push(order);
-
-    res.status(201).json({ data: order });
+    res.status(201).json({ data: resultOrder });
   } catch (err) {
+    if (err.message.startsWith("PRODUCT_NOT_FOUND:")) {
+      const pId = err.message.split(":")[1];
+      const error = new Error(`منتج غير موجود: ${pId}`);
+      error.status = 400;
+      error.publicMessage = "أحد المنتجات في السلة غير متوفر";
+      return next(error);
+    }
+    if (err.message.startsWith("INSUFFICIENT_STOCK:")) {
+      const pName = err.message.split(":")[1];
+      const error = new Error(`الكمية المطلوبة من "${pName}" غير متوفرة حالياً`);
+      error.status = 400;
+      error.publicMessage = `الكمية المطلوبة من "${pName}" غير متوفرة حالياً`;
+      return next(error);
+    }
     next(err);
   }
 });
 
 // GET /api/orders/track/:orderNumber?phone=  (صفحة تتبع الطلب)
-router.get("/track/:orderNumber", (req, res, next) => {
+router.get("/track/:orderNumber", async (req, res, next) => {
   try {
     const { orderNumber } = req.params;
     const { phone } = req.query;
 
-    const order = db.orders.find((o) => o.orderNumber === orderNumber);
+    const order = await prisma.order.findUnique({
+      where: { orderNumber },
+      include: {
+        items: {
+          include: {
+            product: true,
+          },
+        },
+      },
+    });
 
     if (!order || (phone && order.customerPhone !== phone)) {
       const err = new Error("الطلب غير موجود");
@@ -126,25 +164,43 @@ router.get("/track/:orderNumber", (req, res, next) => {
 });
 
 // GET /api/orders (أدمن فقط — كل الطلبات)
-router.get("/", adminAuth, (req, res, next) => {
+router.get("/", adminAuth, async (req, res, next) => {
   try {
     const { status, page = 1, limit = 20 } = req.query;
-    let items = db.orders.slice().reverse();
-    if (status) items = items.filter((o) => o.status === status);
-
-    const total = items.length;
+    
     const take = Math.min(Number(limit) || 20, 100);
     const currentPage = Math.max(Number(page) || 1, 1);
     const skip = (currentPage - 1) * take;
 
-    res.json({ data: items.slice(skip, skip + take), meta: { total, page: currentPage, limit: take } });
+    const where = status ? { status } : {};
+
+    const [items, total] = await Promise.all([
+      prisma.order.findMany({
+        where,
+        include: {
+          items: {
+            include: {
+              product: true,
+            },
+          },
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+        skip,
+        take,
+      }),
+      prisma.order.count({ where }),
+    ]);
+
+    res.json({ data: items, meta: { total, page: currentPage, limit: take } });
   } catch (err) {
     next(err);
   }
 });
 
 // PATCH /api/orders/:id/status (أدمن فقط)
-router.patch("/:id/status", adminAuth, (req, res, next) => {
+router.patch("/:id/status", adminAuth, async (req, res, next) => {
   try {
     const { status } = req.body;
     if (!VALID_STATUSES.includes(status)) {
@@ -153,16 +209,31 @@ router.patch("/:id/status", adminAuth, (req, res, next) => {
       err.publicMessage = `الحالة يجب أن تكون واحدة من: ${VALID_STATUSES.join(", ")}`;
       return next(err);
     }
-    const order = db.orders.find((o) => o.id === req.params.id);
-    if (!order) {
+
+    const orderCheck = await prisma.order.findUnique({
+      where: { id: req.params.id },
+    });
+
+    if (!orderCheck) {
       const err = new Error("الطلب غير موجود");
       err.status = 404;
       err.publicMessage = "الطلب غير موجود";
       return next(err);
     }
-    order.status = status;
-    order.updatedAt = new Date();
-    res.json({ data: order });
+
+    const updatedOrder = await prisma.order.update({
+      where: { id: req.params.id },
+      data: { status },
+      include: {
+        items: {
+          include: {
+            product: true,
+          },
+        },
+      },
+    });
+
+    res.json({ data: updatedOrder });
   } catch (err) {
     next(err);
   }

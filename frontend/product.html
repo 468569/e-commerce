@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>تفاصيل المنتج - نـمـا</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#041627",
+            "primary-container": "#1a2b3c",
+            "secondary": "#865300",
+            "secondary-container": "#fea520",
+            "on-secondary-container": "#694000",
+            "surface": "#fbf9fa",
+            "surface-container-low": "#f5f3f4",
+            "surface-container": "#efedef",
+            "surface-container-high": "#e9e7e9",
+            "surface-container-highest": "#e4e2e3",
+            "on-surface": "#1b1c1d",
+            "on-surface-variant": "#44474c",
+            "outline": "#74777d",
+            "outline-variant": "#c4c6cd",
+            "error": "#ba1a1a",
+            "secondary-fixed-dim": "#ffb961",
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "0.75rem",
+            "xl": "1rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "lg": "24px",
+            "sm": "8px",
+            "gutter": "12px",
+            "md": "16px",
+            "xs": "4px",
+            "xl": "32px",
+            "container-margin": "20px"
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Arabic', 'Be Vietnam Pro', sans-serif;
+      background-color: #fbf9fa;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen pb-32">
+
+  <!-- Responsive Header Navbar -->
+  <header class="w-full top-0 sticky z-50 bg-surface/90 backdrop-blur-md border-b border-surface-container flex flex-row-reverse justify-between items-center px-container-margin py-md shadow-sm transition-all duration-300">
+    <div class="flex flex-row-reverse items-center gap-xl">
+      <!-- Back Button -->
+      <a href="#" class="back-button p-2 rounded-full hover:bg-surface-container-low transition-colors active:scale-95 duration-150 flex items-center justify-center">
+        <span class="material-symbols-outlined text-primary">arrow_forward</span>
+      </a>
+      <!-- Logo / Title -->
+      <h1 id="page-title" class="font-headline-md text-headline-sm font-bold text-primary">تفاصيل المنتج</h1>
+    </div>
+    
+    <!-- Actions (Cart) -->
+    <div class="flex items-center gap-md">
+      <a href="cart.html" class="relative p-2 rounded-full hover:bg-surface-container-low transition-colors active:scale-95 duration-150">
+        <span class="material-symbols-outlined text-primary">shopping_basket</span>
+        <span class="cart-count-badge hidden absolute -top-1 -left-1 px-1.5 py-0.5 bg-secondary text-white text-[9px] rounded-full flex items-center justify-center font-bold">0</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-container-margin py-lg space-y-xl">
+    
+    <!-- Loading skeleton -->
+    <div id="loading-skeleton" class="animate-pulse grid grid-cols-1 md:grid-cols-2 gap-xl">
+      <div class="aspect-square bg-surface-container-low rounded-xl"></div>
+      <div class="space-y-lg py-4">
+        <div class="h-4 bg-surface-container-low rounded w-1/4"></div>
+        <div class="h-8 bg-surface-container-low rounded w-3/4"></div>
+        <div class="h-6 bg-surface-container-low rounded w-1/3"></div>
+        <div class="h-20 bg-surface-container-low rounded w-full"></div>
+        <div class="h-12 bg-surface-container-low rounded w-1/2"></div>
+      </div>
+    </div>
+
+    <!-- Error message (hidden by default) -->
+    <div id="error-box" class="hidden text-center py-16 space-y-md">
+      <span class="material-symbols-outlined text-[64px] text-error">error</span>
+      <h2 class="font-headline-sm text-headline-sm text-primary font-bold">عذراً، المنتج غير متوفر أو غير موجود!</h2>
+      <a href="shop.html" class="inline-block px-xl py-2.5 rounded-xl bg-primary text-white font-bold active:scale-95 transition-transform shadow">العودة للمتجر</a>
+    </div>
+
+    <!-- Product Detail Layout (hidden by default, shown when loaded) -->
+    <div id="product-content" class="hidden grid grid-cols-1 md:grid-cols-2 gap-xl items-start">
+      <!-- Right Column: Images (Responsive) -->
+      <div class="space-y-md">
+        <div class="aspect-square w-full rounded-2xl overflow-hidden border border-surface-container bg-white shadow-sm">
+          <img id="main-product-image" class="w-full h-full object-cover transition-all duration-300" src="https://placehold.co/600x600?text=Product+Image" alt="اسم المنتج"/>
+        </div>
+        <!-- Extra images gallery (in case of multiple) -->
+        <div id="image-gallery" class="flex gap-sm justify-start flex-row-reverse overflow-x-auto py-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Left Column: Details -->
+      <div class="space-y-lg">
+        <!-- Category & Rating -->
+        <div class="flex justify-between items-center flex-row-reverse">
+          <span id="product-category" class="px-md py-1 bg-surface-container-high text-secondary rounded-full font-label-md font-bold">تحميل...</span>
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-[18px] text-secondary" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span id="product-rating" class="font-bold text-primary">4.5</span>
+            <span class="text-outline text-xs">(48 تقييم)</span>
+          </div>
+        </div>
+
+        <!-- Title & Stock -->
+        <div class="space-y-xs">
+          <h2 id="product-name" class="font-headline-md text-headline-md md:text-3xl text-primary font-extrabold">تحميل...</h2>
+          <p id="stock-status" class="font-label-lg font-bold text-secondary-container"></p>
+        </div>
+
+        <!-- Price -->
+        <div class="flex items-baseline gap-md flex-row-reverse justify-end border-b border-surface-container pb-lg">
+          <span id="product-price" class="text-primary font-price-lg text-3xl font-black">0 ر.س</span>
+          <span id="product-compare-price" class="text-outline line-through text-lg hidden">0 ر.س</span>
+        </div>
+
+        <!-- Description -->
+        <div class="space-y-xs">
+          <h3 class="font-headline-sm text-headline-sm text-primary font-bold">وصف المنتج</h3>
+          <p id="product-description" class="text-on-surface-variant font-body-md leading-relaxed text-right">تحميل...</p>
+        </div>
+
+        <!-- Checkout Box (Quantity Selector and CTA Buttons) -->
+        <div class="bg-surface-container-low p-md rounded-2xl border border-surface-container-high space-y-md shadow-sm">
+          <div class="flex justify-between items-center flex-row-reverse">
+            <span class="font-label-lg text-primary font-bold">الكمية</span>
+            <!-- Quantity Counter -->
+            <div class="flex items-center gap-xs bg-white rounded-xl border border-outline-variant p-1">
+              <button onclick="adjustQty(-1)" class="w-8 h-8 rounded-lg hover:bg-surface-container-low text-primary flex items-center justify-center font-bold text-lg active:scale-90 transition-all">-</button>
+              <span id="qty-input" class="w-12 text-center font-bold text-primary">1</span>
+              <button onclick="adjustQty(1)" class="w-8 h-8 rounded-lg hover:bg-surface-container-low text-primary flex items-center justify-center font-bold text-lg active:scale-90 transition-all">+</button>
+            </div>
+          </div>
+
+          <!-- CTA Buttons (responsive grid) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-sm">
+            <button onclick="handleAddToCart()" class="w-full h-12 bg-primary hover:bg-primary-container text-white font-bold rounded-xl active:scale-95 transition-all shadow flex items-center justify-center gap-sm">
+              <span class="material-symbols-outlined">add_shopping_cart</span>
+              <span>إضافة للسلة</span>
+            </button>
+            <button onclick="handleBuyNow()" class="w-full h-12 bg-secondary-container hover:bg-secondary text-white font-bold rounded-xl active:scale-95 transition-all shadow flex items-center justify-center gap-sm">
+              <span class="material-symbols-outlined">payments</span>
+              <span>شراء الآن</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Products Section -->
+    <section id="related-section" class="hidden space-y-md border-t border-surface-container pt-xl">
+      <h3 class="font-headline-sm text-headline-sm font-bold text-primary">منتجات قد تعجبك</h3>
+      <div id="related-grid" class="grid grid-cols-2 md:grid-cols-4 gap-gutter">
+        <!-- JS Populates this -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (Hidden on desktop) -->
+  <nav class="fixed bottom-0 left-0 right-0 w-full z-50 rounded-t-xl bg-surface/90 backdrop-blur-md shadow-[0_-4px_20px_rgba(26,43,60,0.08)] border-t border-surface-container flex flex-row-reverse justify-around items-center h-[72px] px-md pb-safe md:hidden">
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90" href="index.html">
+      <span class="material-symbols-outlined">home</span>
+      <span class="font-label-md text-[11px] mt-1">الرئيسية</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90" href="shop.html">
+      <span class="material-symbols-outlined">storefront</span>
+      <span class="font-label-md text-[11px] mt-1">المتجر</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90 relative" href="cart.html">
+      <span class="material-symbols-outlined">shopping_cart</span>
+      <span class="font-label-md text-[11px] mt-1">السلة</span>
+      <span class="cart-count-badge hidden absolute top-0 -right-1 px-1.5 py-0.5 bg-error text-white text-[9px] rounded-full flex items-center justify-center font-bold">0</span>
+    </a>
+    <a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-colors group transition-all duration-200 active:scale-90" href="track.html">
+      <span class="material-symbols-outlined">local_shipping</span>
+      <span class="font-label-md text-[11px] mt-1">تتبع الطلب</span>
+    </a>
+  </nav>
+
+  <!-- Include App.js -->
+  <script src="js/app.js"></script>
+
+  <script>
+    let currentProduct = null;
+    let currentQty = 1;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const productId = urlParams.get("id");
+
+      if (!productId) {
+        showError();
+        return;
+      }
+
+      loadProductDetails(productId);
+    });
+
+    // 1. جلب بيانات المنتج من الباك اند
+    async function loadProductDetails(id) {
+      try {
+        const response = await fetch(`${API_URL}/products/${id}`);
+        if (!response.ok) {
+          showError();
+          return;
+        }
+        const json = await response.json();
+        currentProduct = json.data;
+
+        if (!currentProduct) {
+          showError();
+          return;
+        }
+
+        // عرض محتويات الصفحة
+        document.getElementById("loading-skeleton").classList.add("hidden");
+        document.getElementById("product-content").classList.remove("hidden");
+
+        // تعبئة البيانات
+        document.title = `${currentProduct.name} - نـمـا`;
+        document.getElementById("page-title").textContent = currentProduct.name;
+        document.getElementById("product-name").textContent = currentProduct.name;
+        document.getElementById("product-description").textContent = currentProduct.description || "لا يوجد وصف لهذا المنتج حالياً.";
+        document.getElementById("product-category").textContent = currentProduct.category ? currentProduct.category.name : "متنوع";
+        document.getElementById("product-category").parentElement.setAttribute("href", `shop.html?category=${currentProduct.category ? currentProduct.category.slug : ''}`);
+        document.getElementById("product-rating").textContent = currentProduct.rating || "4.5";
+        document.getElementById("product-price").textContent = `${currentProduct.price} ر.س`;
+        
+        // الصور المعرض
+        const mainImage = document.getElementById("main-product-image");
+        mainImage.src = currentProduct.images[0] || 'https://placehold.co/600x600?text=Product';
+        mainImage.alt = currentProduct.name;
+
+        const gallery = document.getElementById("image-gallery");
+        if (currentProduct.images && currentProduct.images.length > 1) {
+          gallery.innerHTML = currentProduct.images.map((img, idx) => `
+            <button onclick="changeMainImage('${img}', this)" class="w-16 h-16 rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-secondary-container' : 'border-surface-container'} bg-white flex-shrink-0">
+              <img class="w-full h-full object-cover" src="${img}" alt="معرض المنتج ${idx + 1}"/>
+            </button>
+          `).join('');
+        } else {
+          gallery.innerHTML = "";
+        }
+
+        // السعر المقارن والخصم
+        const comparePriceEl = document.getElementById("product-compare-price");
+        if (currentProduct.compareAtPrice && currentProduct.compareAtPrice > currentProduct.price) {
+          comparePriceEl.textContent = `${currentProduct.compareAtPrice} ر.س`;
+          comparePriceEl.classList.remove("hidden");
+        } else {
+          comparePriceEl.classList.add("hidden");
+        }
+
+        // حالة المخزون
+        const stockEl = document.getElementById("stock-status");
+        if (currentProduct.stock <= 0) {
+          stockEl.textContent = "غير متوفر حالياً 🚫";
+          stockEl.className = "font-label-lg font-bold text-error";
+          // تعطيل أزرار الشراء
+          document.querySelectorAll("button[onclick^='handle']").forEach(b => b.disabled = true);
+        } else if (currentProduct.stock <= 5) {
+          stockEl.textContent = `متبقي ${currentProduct.stock} قطع فقط في المخزن! ⚠️`;
+          stockEl.className = "font-label-lg font-bold text-secondary-container";
+        } else {
+          stockEl.textContent = "متوفر في المخزن ✔️";
+          stockEl.className = "font-label-lg font-bold text-emerald-600";
+        }
+
+        // جلب المنتجات ذات الصلة
+        if (currentProduct.category) {
+          loadRelatedProducts(currentProduct.category.slug, currentProduct.id);
+        }
+
+      } catch (err) {
+        console.error("خطأ في جلب تفاصيل المنتج:", err);
+        showError();
+      }
+    }
+
+    // تغيير الصورة الرئيسية المعروضة عند الضغط على مصغرات المعرض
+    function changeMainImage(url, btn) {
+      document.getElementById("main-product-image").src = url;
+      // تحديث حدود الزر المختار
+      document.querySelectorAll("#image-gallery button").forEach(b => b.classList.replace("border-secondary-container", "border-surface-container"));
+      btn.classList.replace("border-surface-container", "border-secondary-container");
+    }
+
+    // جلب المنتجات ذات الصلة
+    async function loadRelatedProducts(categorySlug, currentId) {
+      const grid = document.getElementById("related-grid");
+      try {
+        const response = await fetch(`${API_URL}/products?category=${categorySlug}&limit=5`);
+        const json = await response.json();
+        let products = json.data || [];
+        
+        // استبعاد المنتج الحالي
+        products = products.filter(p => p.id !== currentId).slice(0, 4);
+
+        if (products.length === 0) {
+          return;
+        }
+
+        document.getElementById("related-section").classList.remove("hidden");
+        grid.innerHTML = products.map(prod => `
+          <div class="bg-white rounded-xl border border-surface-container overflow-hidden shadow-[0_4px_12px_rgba(26,43,60,0.02)] group hover:shadow-[0_8px_24px_rgba(26,43,60,0.06)] transition-all duration-300 flex flex-col justify-between">
+            <div class="aspect-square relative overflow-hidden bg-surface-container-lowest">
+              <a href="product.html?id=${prod.id}">
+                <img class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" src="${prod.images[0] || 'https://placehold.co/600x600?text=Product'}" alt="${prod.name}"/>
+              </a>
+            </div>
+            <div class="p-sm space-y-1">
+              <a href="product.html?id=${prod.id}" class="font-body-sm text-primary font-bold line-clamp-1 hover:text-secondary-container transition-colors block">
+                ${prod.name}
+              </a>
+              <span class="font-price-lg text-sm text-primary font-extrabold block">${prod.price} ر.س</span>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error("خطأ في جلب المنتجات ذات الصلة:", err);
+      }
+    }
+
+    // تعديل الكمية المطلوبة
+    function adjustQty(amount) {
+      if (!currentProduct) return;
+      const newQty = currentQty + amount;
+      if (newQty >= 1 && newQty <= currentProduct.stock) {
+        currentQty = newQty;
+        document.getElementById("qty-input").textContent = currentQty;
+      } else if (newQty > currentProduct.stock) {
+        showNotification(`عذراً، أقصى كمية متوفرة هي ${currentProduct.stock}`, "error");
+      }
+    }
+
+    // إضافة إلى السلة
+    function handleAddToCart() {
+      if (!currentProduct) return;
+      addToCart(currentProduct.id, currentQty);
+    }
+
+    // شراء فوري وتوجيه لصفحة الدفع
+    function handleBuyNow() {
+      if (!currentProduct) return;
+      // إضافته للسلة أولاً بدون إشعار
+      addToCart(currentProduct.id, currentQty, false);
+      // التوجيه لصفحة الدفع
+      window.location.href = "checkout.html";
+    }
+
+    function showError() {
+      document.getElementById("loading-skeleton").classList.add("hidden");
+      document.getElementById("product-content").classList.add("hidden");
+      document.getElementById("error-box").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>

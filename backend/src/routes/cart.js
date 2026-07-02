@@ -1,12 +1,12 @@
 const express = require("express");
-const db = require("../lib/db");
+const prisma = require("../lib/prisma");
 const router = express.Router();
 
 const SHIPPING_FEE = 25; // ر.س - رسوم شحن ثابتة (عدّلها حسب سياستك)
 const FREE_SHIPPING_THRESHOLD = 300;
 
 // POST /api/cart/calculate  { items: [{ productId, quantity }], discountCode? }
-router.post("/calculate", (req, res, next) => {
+router.post("/calculate", async (req, res, next) => {
   try {
     const { items = [], discountCode } = req.body;
 
@@ -17,32 +17,35 @@ router.post("/calculate", (req, res, next) => {
       return next(err);
     }
 
-    const lineItems = items.map((item) => {
-      const product = db.products.find((p) => p.id === item.productId);
+    const lineItems = [];
+    for (const item of items) {
+      const product = await prisma.product.findUnique({
+        where: { id: item.productId },
+      });
       if (!product) {
         const err = new Error(`منتج غير موجود: ${item.productId}`);
         err.status = 400;
         err.publicMessage = "أحد المنتجات في السلة غير متوفر";
-        throw err;
+        return next(err);
       }
       const quantity = Math.max(1, Number(item.quantity) || 1);
-      return {
+      lineItems.push({
         productId: product.id,
         name: product.name,
         price: product.price,
         quantity,
         lineTotal: product.price * quantity,
-      };
-    });
+      });
+    }
 
     const subtotal = lineItems.reduce((sum, i) => sum + i.lineTotal, 0);
 
     let discountValue = 0;
     let appliedCode = null;
     if (discountCode) {
-      const discount = db.discountCodes.find(
-        (d) => d.code === String(discountCode).toUpperCase()
-      );
+      const discount = await prisma.discountCode.findUnique({
+        where: { code: String(discountCode).toUpperCase() },
+      });
       if (discount && discount.active && (!discount.expiresAt || discount.expiresAt > new Date())) {
         discountValue = Math.round(subtotal * (discount.percentOff / 100) * 100) / 100;
         appliedCode = discount.code;
